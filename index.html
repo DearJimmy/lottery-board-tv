@@ -3225,7 +3225,7 @@
       if (spLastPostersFetchAt && (nowMs - spLastPostersFetchAt) < 60000) return;
       spLastPostersFetchAt = nowMs;
       try {
-        return; // TV 純前端模式不使用本機 /api/posters
+        const r = await fetch("./posters.json?t=" + nowMs, { cache: "no-store" });
         if (!r.ok) return;
         const data = await r.json();
         if (data && Array.isArray(data.posters)) {

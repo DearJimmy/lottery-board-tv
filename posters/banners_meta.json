@@ -1,0 +1,55 @@
+{
+  "updated_at": "2026-12-24T11:38:37.388098+08:00",
+  "source": "https://api.taiwanlottery.com/TLCAPIWeB/Home/Banner",
+  "count": 6,
+  "items": [
+    {
+      "file": "official_01.jpg",
+      "url": "/posters/official_01.jpg",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20261130_093217449.jpg",
+      "title": "錢包滿滿財氣旺",
+      "link": "",
+      "bytes": 407485
+    },
+    {
+      "file": "official_02.jpg",
+      "url": "/posters/official_02.jpg",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20261113_101258443.jpg",
+      "title": "金鑽派對 歡樂加倍",
+      "link": "",
+      "bytes": 420936
+    },
+    {
+      "file": "official_03.jpg",
+      "url": "/posters/official_03.jpg",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20261029_154215918.jpg",
+      "title": "高手開刮 好運接招",
+      "link": "",
+      "bytes": 172934
+    },
+    {
+      "file": "official_04.jpg",
+      "url": "/posters/official_04.jpg",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20260810_182045275.jpg",
+      "title": "115年公益彩券形象建立",
+      "link": "https://www.youtube.com/playlist?list=PLJnhsfJOZXkg",
+      "bytes": 392259
+    },
+    {
+      "file": "official_05.png",
+      "url": "/posters/official_05.png",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20231223_003010388.jpg",
+      "title": "防治投注成癮宣導",
+      "link": "https://www.taiwanlottery.com/restrict_over_betting/info",
+      "bytes": 33310
+    },
+    {
+      "file": "official_06.png",
+      "url": "/posters/official_06.png",
+      "source_url": "https://cdn.taiwanlottery.com.tw/app/Images/Banners/20260528_172702159.png",
+      "title": "防詐騙資訊專區",
+      "link": "https://www.taiwanlottery.com/innerWeb?src=https://www.taiwanlottery.com/TLC_WEB/fraud_prevention",
+      "bytes": 74741
+    }
+  ]
+}
