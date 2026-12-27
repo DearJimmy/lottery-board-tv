@@ -1970,9 +1970,6 @@
     }
 
   
-    /* === TV 模式隱藏右下角狀態備援燈號 === */
-    #status-pill, .status-pill, .store-status { display: none !important; }
-
   </style>
 </head>
 <body>
@@ -3634,9 +3631,15 @@
         label = "快取備援";
         title = "目前顯示快取資料：" + (meta.last_error || (isOver24h ? "超過 24 小時未更新" : "等待官方同步"));
       }
-      if (updated) title += " · 更新時間 " + updated.slice(0, 16).replace("T", " ");
+      const _d = updated ? new Date(updated) : new Date();
+      const _pad = n => String(n).padStart(2, "0");
+      const _ts = isNaN(_d.getTime())
+        ? (updated ? updated.slice(0, 19).replace("T", " ") : "")
+        : `${_d.getFullYear()}-${_pad(_d.getMonth() + 1)}-${_pad(_d.getDate())} ${_pad(_d.getHours())}:${_pad(_d.getMinutes())}:${_pad(_d.getSeconds())}`;
+      if (updated) title += " · 更新時間 " + _ts;
+      label = _ts || label;
 
-      const storeTag = (window.__storeCode && state !== "ok") ? (window.__storeCode + " · ") : "";
+      const storeTag = "";
       lamp.className = "guard-lamp " + state;
       lamp.setAttribute("title", (window.__storeCode ? ("[" + window.__storeCode + "] ") : "") + title);
       txt.textContent = storeTag + label;
