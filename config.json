@@ -111,7 +111,7 @@
   "themes": {
     "mode": "manual",
     "default_theme": "classic",
-    "manual_theme": "ram_spring",
+    "manual_theme": "classic",
     "schedules": [
       {
         "id": "christmas",
@@ -187,7 +187,7 @@
     "check_interval_sec": 3600,
     "channel": "stable"
   },
-  "_updated_at": "2026-12-29T15:40:23+08:00",
+  "_updated_at": "2026-12-29T15:45:34+08:00",
   "store_code": "store-01",
   "store_name": "門市 1",
   "alerts": {
