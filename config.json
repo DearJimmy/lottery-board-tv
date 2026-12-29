@@ -187,7 +187,7 @@
     "check_interval_sec": 3600,
     "channel": "stable"
   },
-  "_updated_at": "2026-12-29T16:22:47+08:00",
+  "_updated_at": "2026-12-29T16:23:32+08:00",
   "store_code": "store-01",
   "store_name": "門市 1",
   "alerts": {
