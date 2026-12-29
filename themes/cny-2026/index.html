@@ -95,15 +95,19 @@
 
     /* === 卡片紅色標題槽（期號 | 開獎日） === */
     .hdr-meta {
-      font-size: 25px;
+      font-size: 21px;
       font-weight: 800;
       color: #fff7dc;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       line-height: 1;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
     .hdr-meta.row2 {
-      font-size: 22px;
+      font-size: 18px;
+      letter-spacing: 0.1px;
+    }
+    .hdr-meta.row2-daily {
+      font-size: 19px;
       letter-spacing: 0.15px;
     }
 
@@ -133,15 +137,19 @@
 
     /* === 底部金色頭獎文字條 === */
     .ftr-slot {
-      font-size: 27px;
+      font-size: 26px;
       font-weight: 900;
       color: #2f1a06;
       letter-spacing: 0.4px;
       gap: 2px;
+      background: linear-gradient(180deg, #f6dd95 0%, #e5be5c 100%);
+      border: 2px solid #c3902d;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 252, 232, 0.85), 0 2px 6px rgba(72, 26, 0, 0.22);
     }
     .ftr-slot .hl {
       color: #b11611;
-      font-size: 32px;
+      font-size: 31px;
       font-weight: 900;
       margin: 0 3px;
     }
@@ -210,37 +218,37 @@
         </div>
 
         <!-- 威力彩（左上） -->
-        <div class="slot-box hdr-meta" id="super-meta" style="left: 382px; top: 416px; width: 362px; height: 38px;">
+        <div class="slot-box hdr-meta" id="super-meta" style="left: 394px; top: 418px; width: 350px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="super-balls-layer"></div>
-        <div class="slot-box ftr-slot" style="left: 242px; top: 639px; width: 506px; height: 42px;">
+        <div class="slot-box ftr-slot" style="left: 254px; top: 626px; width: 482px; height: 48px;">
           本期頭獎預估：<span class="hl" id="super-jackpot">更新中</span>
         </div>
 
         <!-- 大樂透（右上） -->
-        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1300px; top: 416px; width: 368px; height: 38px;">
+        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1314px; top: 418px; width: 354px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="lotto-balls-layer"></div>
-        <div class="slot-box ftr-slot" style="left: 1222px; top: 639px; width: 398px; height: 42px;">
+        <div class="slot-box ftr-slot" style="left: 1188px; top: 626px; width: 468px; height: 48px;">
           本期頭獎預估：<span class="hl" id="lotto-jackpot">更新中</span>
         </div>
 
         <!-- 3星彩（左下） -->
-        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 202px; top: 726px; width: 390px; height: 34px;">
+        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 214px; top: 728px; width: 372px; height: 34px;">
           第 -- 期 | 開獎日期：--/--/--
         </div>
         <div id="star3-balls-layer"></div>
 
         <!-- 4星彩（中下） -->
-        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 814px; top: 726px; width: 396px; height: 34px;">
+        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 826px; top: 728px; width: 378px; height: 34px;">
           第 -- 期 | 開獎日期：--/--/--
         </div>
         <div id="star4-balls-layer"></div>
 
         <!-- 今彩539（右下） -->
-        <div class="slot-box hdr-meta row2" id="daily-meta" style="left: 1456px; top: 726px; width: 356px; height: 34px;">
+        <div class="slot-box hdr-meta row2-daily" id="daily-meta" style="left: 1460px; top: 728px; width: 348px; height: 34px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="daily-balls-layer"></div>
@@ -297,13 +305,13 @@
     let carouselIdx = 0;
 
     const BALL_COORDS = {
-      power: [[142, 558], [252, 558], [363, 558], [474, 558], [585, 558], [692, 558]],
-      powerSpecial: [844, 565],
-      lotto: [[1064, 558], [1177, 558], [1287, 558], [1400, 558], [1510, 558], [1614, 558]],
-      lottoSpecial: [1768, 565],
-      star3: [[223, 864], [339, 864], [453, 864]],
-      star4: [[780, 860], [896, 860], [1011, 860], [1127, 860]],
-      daily539: [[1363, 858], [1466, 858], [1568, 858], [1675, 858], [1777, 858]]
+      power: [[148, 564], [252, 564], [362, 564], [476, 564], [588, 564], [691, 564]],
+      powerSpecial: [844, 568],
+      lotto: [[1071, 564], [1181, 564], [1292, 564], [1402, 564], [1511, 564], [1614, 564]],
+      lottoSpecial: [1768, 568],
+      star3: [[227, 872], [343, 872], [458, 872]],
+      star4: [[786, 870], [901, 870], [1013, 870], [1130, 870]],
+      daily539: [[1360, 868], [1463, 868], [1566, 868], [1671, 868], [1773, 868]]
     };
 
     function fitStage() {
