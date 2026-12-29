@@ -19,8 +19,31 @@
         spring: "./themes/cny-2026/index.html",
         christmas: "./themes/christmas/index.html"
       };
+
+      function getTaipeiTodayStr() {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const tw = new Date(utcMs + 8 * 3600000);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${tw.getFullYear()}-${pad(tw.getMonth() + 1)}-${pad(tw.getDate())}`;
+      }
+
+      function dateInRange(targetStr, startStr, endStr) {
+        if (!targetStr) return false;
+        if (startStr && endStr) {
+          return startStr <= endStr
+            ? (targetStr >= startStr && targetStr <= endStr)
+            : (targetStr >= startStr || targetStr <= endStr);
+        }
+        if (startStr && !endStr) return targetStr >= startStr;
+        if (!startStr && endStr) return targetStr <= endStr;
+        return true;
+      }
+
       const qs = new URLSearchParams(location.search);
       let theme = (qs.get("theme") || "").trim();
+      const rawPreview = (qs.get("preview_date") || "").trim();
+      const previewDate = /^\d{4}-\d{2}-\d{2}$/.test(rawPreview) ? rawPreview : "";
 
       if (!theme) {
         try {
@@ -29,11 +52,14 @@
             const cfg = await res.json();
             const th = cfg.themes || {};
             const fallback = th.default_theme || "classic";
-            if (th.mode === "manual") {
+            if (previewDate) {
+              const hit = (th.schedules || []).find(s => s && s.enabled !== false && dateInRange(previewDate, s.start, s.end));
+              theme = (hit && hit.theme) || fallback;
+            } else if (th.mode === "manual") {
               theme = th.manual_theme || fallback;
             } else {
-              const today = new Date().toISOString().slice(0, 10);
-              const hit = (th.schedules || []).find(s => s && s.enabled && (!s.start || today >= s.start) && (!s.end || today <= s.end));
+              const today = getTaipeiTodayStr();
+              const hit = (th.schedules || []).find(s => s && s.enabled !== false && dateInRange(today, s.start, s.end));
               theme = (hit && hit.theme) || fallback;
             }
           }
@@ -42,12 +68,13 @@
 
       let target = ROUTE_MAP[theme] || ROUTE_MAP.classic;
       try {
-        const head = await fetch(target, { method: "HEAD", cache: "no-store" });
+        const head = await fetch(`${target}?t=${Date.now()}`, { method: "HEAD", cache: "no-store" });
         if (!head.ok) target = ROUTE_MAP.classic;
       } catch (_) {}
 
-      const suffix = location.search ? location.search : "";
-      window.location.replace(`${target}${suffix}`);
+      const outQs = new URLSearchParams(location.search);
+      outQs.set("t", String(Date.now()));
+      window.location.replace(`${target}?${outQs.toString()}`);
     })();
   </script>
 </body>

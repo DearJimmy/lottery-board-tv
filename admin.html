@@ -1395,7 +1395,11 @@
 
     function openThemePreviewTab() {
       const d = (document.getElementById("theme-preview-date").value) || getTaipeiTodayStr();
-      window.open("./?preview_date=" + encodeURIComponent(d), "_blank");
+      const r = evalThemeForDate(d, false);
+      const url = "./?preview_date=" + encodeURIComponent(d) +
+        "&theme=" + encodeURIComponent(r.id) +
+        "&t=" + Date.now();
+      window.open(url, "_blank");
     }
 
     function onThemeModeChange() {
