@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LotteryBoard-TV 雲端管理後台</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --surface: #171f2b;
+      --surface-2: #1f2a3a;
+      --border: #2c3a4f;
+      --text: #eef3f8;
+      --muted: #93a4bc;
+      --accent: #f5b942;
+      --accent-hover: #ffca5f;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(15, 20, 28, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f5b942, #d97706);
+      color: #111827;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
+    .pill.err { color: var(--err); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 4px 0 10px;
+    }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    label.check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    textarea.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      min-height: 280px;
+      line-height: 1.45;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: #29364a; border-color: #3f5270; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111827;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--err);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111827;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .item-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .item-row input[type="text"] { flex: 1; }
+    .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .schedule-card {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .schedule-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .poster-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .poster-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b0f16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .poster-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .poster-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .poster-path {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .poster-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 14px;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(245, 185, 66, 0.08);
+      color: var(--text);
+    }
+
+    .row-end {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    #toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(420px, calc(100vw - 36px));
+    }
+    .toast-item {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #1f2937;
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .toast-item.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .toast-item.err { border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+    .toast-item.warn { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">彩</div>
+      <div>
+        <h1>LotteryBoard-TV 雲端管理後台</h1>
+        <small>純前端 GitHub API 編輯器（config.json / posters.json / posters/）</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="connPill" class="pill">尚未連線</span>
+      <span id="dirtyPill" class="pill warn hidden">有未儲存變更</span>
+      <a class="btn btn-sm" href="./" target="_blank" rel="noopener">開啟電視看板 ↗</a>
+      <button id="btnReloadAll" class="btn btn-sm hidden" type="button">重新載入</button>
+      <button id="btnSaveConfig" class="btn btn-primary btn-sm hidden" type="button">儲存 config.json</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth / Connection Card -->
+    <section id="authCard" class="card">
+      <h2>
+        <span>GitHub 連線設定</span>
+        <button id="btnLogout" class="btn btn-danger btn-sm hidden" type="button">清除 Token 並登出</button>
+      </h2>
+      <p class="hint">
+        請使用僅授權 <code>DearJimmy/lottery-board-tv</code> 的 Fine-grained PAT（<code>Contents: Read and write</code>）。Token 僅存於你的瀏覽器，絕不會寫入任何 Repository 檔案。
+      </p>
+      <div class="grid grid-3">
+        <label class="field">
+          GitHub Repository
+          <input id="inpRepo" type="text" value="DearJimmy/lottery-board-tv" placeholder="owner/repo" />
+        </label>
+        <label class="field">
+          分支 (Branch)
+          <input id="inpBranch" type="text" value="main" />
+        </label>
+        <label class="field">
+          Fine-grained PAT
+          <input id="inpToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+        </label>
+      </div>
+      <div class="row-between" style="margin-top: 12px;">
+        <label class="check">
+          <input id="chkRemember" type="checkbox" checked />
+          記住 Token 在此瀏覽器（localStorage）
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 PAT ↗</a>
+          <button id="btnConnect" class="btn btn-primary" type="button">連線並載入最新設定</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Editor Area -->
+    <div id="editorWrap" class="hidden">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="marquee" type="button">跑馬燈與公告</button>
+        <button class="tab-btn" data-tab="themes" type="button">主題與節慶排程</button>
+        <button class="tab-btn" data-tab="overrides" type="button">手動覆寫（獎金/號碼）</button>
+        <button class="tab-btn" data-tab="protect" type="button">螢幕保護與第二畫面</button>
+        <button class="tab-btn" data-tab="posters" type="button">海報管理</button>
+        <button class="tab-btn" data-tab="raw" type="button">進階 JSON</button>
+      </nav>
+
+      <!-- Tab: Marquee & Notice -->
+      <section id="tab-marquee" class="tab-panel active">
+        <div class="card">
+          <h2>跑馬燈設定</h2>
+          <div class="grid grid-3" style="align-items:end;">
+            <label class="check" style="height:40px;">
+              <input id="mqEnabled" type="checkbox" />
+              啟用主跑馬燈
+            </label>
+            <label class="field">
+              輪播間隔（秒）
+              <input id="mqInterval" type="number" min="2" max="60" />
+            </label>
+            <label class="field">
+              字體大小（px）
+              <input id="mqFontSize" type="number" min="24" max="96" />
+            </label>
+          </div>
+          <h3>緊急插入公告</h3>
+          <div class="grid grid-3" style="align-items:center;">
+            <label class="check">
+              <input id="mqUrgentEnabled" type="checkbox" />
+              啟用緊急公告（覆蓋一般跑馬燈）
+            </label>
+            <label class="field" style="grid-column: span 2;">
+              緊急公告內容
+              <input id="mqUrgentText" type="text" placeholder="輸入緊急公告文字..." />
+            </label>
+          </div>
+          <h3>跑馬燈訊息清單</h3>
+          <div id="mqItemsList"></div>
+          <button id="btnAddMqItem" class="btn btn-sm" type="button">＋ 新增一則跑馬燈</button>
+        </div>
+
+        <div class="card">
+          <h2>門市公告卡與法規警語</h2>
+          <div class="grid grid-2">
+            <label class="check">
+              <input id="ncEnabled" type="checkbox" />
+              顯示右側公告卡
+            </label>
+            <label class="check">
+              <input id="ncShowToday" type="checkbox" />
+              顯示今日開獎提醒
+            </label>
+          </div>
+          <div class="grid" style="margin-top:10px;">
+            <label class="field">
+              公告卡標題
+              <input id="ncTitle" type="text" />
+            </label>
+            <label class="field">
+              公告卡內文（支援換行）
+              <textarea id="ncBody"></textarea>
+            </label>
+          </div>
+          <div class="grid grid-2" style="margin-top:12px;">
+            <div>
+              <label class="check" style="margin-bottom:6px;">
+                <input id="discEnabled" type="checkbox" />
+                顯示底部免責聲明
+              </label>
+              <textarea id="discText"></textarea>
+            </div>
+            <div>
+              <label class="check" style="margin-bottom:6px;">
+                <input id="compEnabled" type="checkbox" />
+                啟用合規警語跑馬燈
+              </label>
+              <textarea id="compText"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Themes & Schedules -->
+      <section id="tab-themes" class="tab-panel">
+        <div class="card">
+          <h2>主題切換模式</h2>
+          <p class="hint">
+            依現行介面規範，過年期間已統一併入「新春期間（金羊獻瑞・開春）」。
+          </p>
+          <div class="grid grid-3">
+            <label class="field">
+              切換模式
+              <select id="thMode">
+                <option value="manual">手動指定主題</option>
+                <option value="auto">自動依節慶排程切換</option>
+              </select>
+            </label>
+            <label class="field">
+              平日預設主題
+              <select id="thDefault"></select>
+            </label>
+            <label class="field">
+              手動指定主題
+              <select id="thManual"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>節慶自動排程</span>
+            <button id="btnAddSchedule" class="btn btn-sm" type="button">＋ 新增排程</button>
+          </h2>
+          <div id="schedulesList"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Overrides -->
+      <section id="tab-overrides" class="tab-panel">
+        <div class="card">
+          <h2>頭獎金額手動覆寫</h2>
+          <p class="hint">僅在需要緊急更正頭獎金額時勾選「手動覆寫」，平常請保持關閉以使用自動開獎資料。</p>
+          <div class="grid grid-2">
+            <div class="schedule-card">
+              <div class="schedule-head">
+                <strong>威力彩頭獎</strong>
+                <label class="check"><input id="ovJpPowerManual" type="checkbox" /> 手動覆寫</label>
+              </div>
+              <div class="grid grid-2">
+                <label class="field">億位數（2碼）<input id="ovJpPowerBillions" type="text" maxlength="2" /></label>
+                <label class="field">尾數（8碼）<input id="ovJpPowerTail" type="text" maxlength="8" /></label>
+              </div>
+            </div>
+            <div class="schedule-card">
+              <div class="schedule-head">
+                <strong>大樂透頭獎</strong>
+                <label class="check"><input id="ovJpLottoManual" type="checkbox" /> 手動覆寫</label>
+              </div>
+              <div class="grid grid-2">
+                <label class="field">億位數（2碼）<input id="ovJpLottoBillions" type="text" maxlength="2" /></label>
+                <label class="field">尾數（8碼）<input id="ovJpLottoTail" type="text" maxlength="8" /></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>開獎號碼手動覆寫</h2>
+          <p class="hint">號碼請用半形逗號 <code>,</code> 分隔（例如：<code>01,02,03,04,05,06</code>）。</p>
+          <div id="ovDrawsWrap"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Screen Protect & Second Desktop -->
+      <section id="tab-protect" class="tab-panel">
+        <div class="card">
+          <h2>防烙印與亮度保護</h2>
+          <div class="grid grid-3">
+            <label class="check"><input id="spPixelEnabled" type="checkbox" /> 啟用像素位移</label>
+            <label class="field">位移間隔（秒）<input id="spPixelInterval" type="number" min="30" /></label>
+            <label class="field">位移幅度（px）<input id="spPixelOffset" type="number" min="1" max="12" /></label>
+          </div>
+          <div class="grid grid-4" style="margin-top:12px; align-items:end;">
+            <label class="check" style="height:40px;"><input id="spDimEnabled" type="checkbox" /> 離峰降亮度</label>
+            <label class="field">離峰亮度 (0.3–1.0)<input id="spDimBrightness" type="number" step="0.05" min="0.3" max="1" /></label>
+            <label class="field">尖峰開始<input id="spDimStart" type="time" /></label>
+            <label class="field">尖峰結束<input id="spDimEnd" type="time" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>第二畫面（海報輪播）</h2>
+          <div class="grid grid-3" style="align-items:end;">
+            <label class="check" style="height:40px;"><input id="sdEnabled" type="checkbox" /> 啟用第二畫面輪播</label>
+            <label class="field">
+              模式
+              <select id="sdMode">
+                <option value="auto">自動（開獎看板 ↔ 海報）</option>
+                <option value="poster">固定海報</option>
+                <option value="promo">活動宣傳頁</option>
+                <option value="iframe">嵌入網址 (iframe)</option>
+              </select>
+            </label>
+            <label class="field">單張海報停留（秒）<input id="sdPosterInterval" type="number" min="3" max="120" /></label>
+          </div>
+          <div class="grid grid-4" style="margin-top:10px;">
+            <label class="field">看板停留（秒）<input id="sdBoardSec" type="number" min="30" /></label>
+            <label class="field">第二畫面停留（秒）<input id="sdStaySec" type="number" min="10" /></label>
+            <label class="field">開獎暫停開始<input id="sdPauseStart" type="time" /></label>
+            <label class="field">開獎暫停結束<input id="sdPauseEnd" type="time" /></label>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <label class="field">宣傳主標題<input id="sdPromoTitle" type="text" /></label>
+            <label class="field">宣傳副標題<input id="sdPromoSubtitle" type="text" /></label>
+          </div>
+          <div class="grid grid-2" style="margin-top:12px; align-items:end;">
+            <label class="check" style="height:40px;"><input id="kioskReloadEnabled" type="checkbox" /> 每日自動重新整理頁面</label>
+            <label class="field">重整時間<input id="kioskReloadTime" type="time" /></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Posters Management -->
+      <section id="tab-posters" class="tab-panel">
+        <div class="card">
+          <h2>
+            <span>海報管理（posters.json &amp; posters/）</span>
+            <button id="btnSavePosters" class="btn btn-primary btn-sm" type="button">儲存海報順序 (posters.json)</button>
+          </h2>
+          <p class="hint">
+            拖曳或點選上傳 <code>JPG / PNG / WebP</code> 圖片，會直接透過 GitHub API 上傳至 <code>posters/</code> 並自動加入輪播清單。GitHub Pages 部署約需 1–2 分鐘生效。
+          </p>
+          <div id="dropzone" class="dropzone">
+            <strong>點擊或拖曳海報圖檔到此處上傳</strong><br />
+            <span style="font-size:12px;">建議 16:9 橫式圖片（單檔建議 &lt; 2 MB，支援多檔一次上傳）</span>
+            <input id="filePoster" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+          </div>
+          <h3>目前輪播清單（依順序播放）</h3>
+          <div id="posterGrid" class="poster-grid"></div>
+          <div id="unlistedWrap" class="hidden">
+            <h3>posters/ 中未列入輪播的圖檔</h3>
+            <div id="unlistedGrid" class="poster-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Raw JSON -->
+      <section id="tab-raw" class="tab-panel">
+        <div class="card">
+          <h2>
+            <span>進階 JSON 編輯（config.json）</span>
+            <div style="display:flex; gap:8px;">
+              <button id="btnFormatRawConfig" class="btn btn-sm" type="button">格式化</button>
+              <button id="btnSaveRawConfig" class="btn btn-primary btn-sm" type="button">驗證並儲存 config.json</button>
+            </div>
+          </h2>
+          <p class="hint">可直接檢視或編輯完整 <code>config.json</code>（包含 <code>store_name</code>、<code>alerts</code>、<code>auto_update</code> 等欄位）。</p>
+          <textarea id="rawConfigArea" class="mono" spellcheck="false"></textarea>
+        </div>
+        <div class="card">
+          <h2>
+            <span>進階 JSON 編輯（posters.json）</span>
+            <button id="btnSaveRawPosters" class="btn btn-primary btn-sm" type="button">驗證並儲存 posters.json</button>
+          </h2>
+          <textarea id="rawPostersArea" class="mono" style="min-height:160px;" spellcheck="false"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "lbtv_admin_gh_auth_v1";
+      const THEME_OPTIONS = [
+        { id: "classic", label: "平日經典版" },
+        { id: "ram_spring", label: "新春期間（金羊獻瑞・開春）" },
+        { id: "christmas", label: "聖誕節限定（松綠雪夜）" },
+        { id: "dongzhi", label: "冬至限定（湯圓團圓夜）" },
+      ];
+      const DRAW_META = [
+        { key: "power", label: "威力彩", hasSpecial: true },
+        { key: "lotto", label: "大樂透 6/49", hasSpecial: true },
+        { key: "star3", label: "3星彩", hasSpecial: false },
+        { key: "star4", label: "4星彩", hasSpecial: false },
+        { key: "daily539", label: "今彩539", hasSpecial: false },
+      ];
+
+      const state = {
+        repo: "DearJimmy/lottery-board-tv",
+        branch: "main",
+        token: "",
+        config: null,
+        configSha: null,
+        posters: [],
+        postersSha: null,
+        repoPosterFiles: [], // [{name, path, sha, download_url}]
+        dirtyConfig: false,
+        dirtyPosters: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg, type = "ok") {
+        const el = document.createElement("div");
+        el.className = `toast-item ${type}`;
+        el.textContent = msg;
+        $("toast").appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+
+      function setConnPill(text, cls = "") {
+        const p = $("connPill");
+        p.textContent = text;
+        p.className = `pill ${cls}`;
+      }
+
+      function updateDirtyUI() {
+        const dirty = state.dirtyConfig || state.dirtyPosters;
+        $("dirtyPill").classList.toggle("hidden", !dirty);
+        if (dirty) {
+          const parts = [];
+          if (state.dirtyConfig) parts.push("config");
+          if (state.dirtyPosters) parts.push("posters");
+          $("dirtyPill").textContent = `未儲存：${parts.join("、")}`;
+        }
+      }
+
+      function markConfigDirty() {
+        state.dirtyConfig = true;
+        updateDirtyUI();
+      }
+
+      function markPostersDirty() {
+        state.dirtyPosters = true;
+        updateDirtyUI();
+      }
+
+      // UTF-8 safe base64 helpers
+      function b64DecodeUtf8(b64) {
+        const clean = (b64 || "").replace(/\s/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function b64EncodeUtf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || "");
+            const idx = res.indexOf(",");
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function nowTaipeiIso() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const utc = d.getTime() + d.getTimezoneOffset() * 60000;
+        const tw = new Date(utc + 8 * 3600000);
+        return `${tw.getFullYear()}-${pad(tw.getMonth() + 1)}-${pad(tw.getDate())}T${pad(tw.getHours())}:${pad(tw.getMinutes())}:${pad(tw.getSeconds())}+08:00`;
+      }
+
+      function sanitizeFilename(name) {
+        const dot = name.lastIndexOf(".");
+        const ext = dot >= 0 ? name.slice(dot).toLowerCase() : ".jpg";
+        const base = (dot >= 0 ? name.slice(0, dot) : name)
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        const safeBase = base || `poster_${Date.now()}`;
+        const safeExt = [".jpg", ".jpeg", ".png", ".webp"].includes(ext) ? ext : ".jpg";
+        return `${safeBase}${safeExt}`;
+      }
+
+      async function ghFetch(path, opts = {}) {
+        const url = `https://api.github.com/repos/${state.repo}/${path}`;
+        const res = await fetch(url, {
+          ...opts,
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${state.token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+            ...(opts.body ? { "Content-Type": "application/json" } : {}),
+            ...(opts.headers || {}),
+          },
+        });
+        if (res.status === 204) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data.message || `GitHub API HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      async function loadAll() {
+        setConnPill("讀取中...", "warn");
+        try {
+          const [cfgFile, pstFile, dirList] = await Promise.all([
+            ghFetch(`contents/config.json?ref=${encodeURIComponent(state.branch)}`),
+            ghFetch(`contents/posters.json?ref=${encodeURIComponent(state.branch)}`),
+            ghFetch(`contents/posters?ref=${encodeURIComponent(state.branch)}`).catch(() => []),
+          ]);
+
+          state.config = JSON.parse(b64DecodeUtf8(cfgFile.content));
+          state.configSha = cfgFile.sha;
+
+          const pstObj = JSON.parse(b64DecodeUtf8(pstFile.content));
+          state.posters = Array.isArray(pstObj.posters) ? pstObj.posters.slice() : [];
+          state.postersSha = pstFile.sha;
+
+          state.repoPosterFiles = Array.isArray(dirList)
+            ? dirList.filter((f) => f.type === "file" && /\.(jpe?g|png|webp)$/i.test(f.name))
+            : [];
+
+          state.dirtyConfig = false;
+          state.dirtyPosters = false;
+          updateDirtyUI();
+
+          renderAll();
+          $("editorWrap").classList.remove("hidden");
+          $("btnReloadAll").classList.remove("hidden");
+          $("btnSaveConfig").classList.remove("hidden");
+          $("btnLogout").classList.remove("hidden");
+          setConnPill(`已連線：${state.repo}`, "ok");
+          toast("已載入最新設定與海報清單", "ok");
+        } catch (err) {
+          console.error(err);
+          setConnPill("連線失敗", "err");
+          toast(`載入失敗：${err.message}`, "err");
+        }
+      }
+
+      function ensurePath(obj, path, fallback) {
+        let cur = obj;
+        for (let i = 0; i < path.length - 1; i++) {
+          const k = path[i];
+          if (!cur[k] || typeof cur[k] !== "object") cur[k] = {};
+          cur = cur[k];
+        }
+        const last = path[path.length - 1];
+        if (cur[last] === undefined) cur[last] = fallback;
+        return cur[last];
+      }
+
+      function populateThemeSelect(sel, selected) {
+        sel.innerHTML = "";
+        for (const opt of THEME_OPTIONS) {
+          const o = document.createElement("option");
+          o.value = opt.id;
+          o.textContent = opt.label;
+          if (opt.id === selected) o.selected = true;
+          sel.appendChild(o);
+        }
+      }
+
+      function renderAll() {
+        const c = state.config || {};
+        const mq = ensurePath(c, ["marquee"], { enabled: true, interval_sec: 5, font_size: 60, urgent_enabled: false, urgent_text: "", items: [] });
+        $("mqEnabled").checked = !!mq.enabled;
+        $("mqInterval").value = mq.interval_sec ?? 5;
+        $("mqFontSize").value = mq.font_size ?? 60;
+        $("mqUrgentEnabled").checked = !!mq.urgent_enabled;
+        $("mqUrgentText").value = mq.urgent_text || "";
+        renderMarqueeItems();
+
+        const nc = ensurePath(c, ["notice_card"], { enabled: true, title: "", body: "", show_today_draws: true });
+        $("ncEnabled").checked = !!nc.enabled;
+        $("ncShowToday").checked = !!nc.show_today_draws;
+        $("ncTitle").value = nc.title || "";
+        $("ncBody").value = nc.body || "";
+
+        const disc = ensurePath(c, ["disclaimer"], { enabled: true, text: "" });
+        $("discEnabled").checked = !!disc.enabled;
+        $("discText").value = disc.text || "";
+
+        const comp = ensurePath(c, ["compliance_marquee"], { enabled: true, text: "" });
+        $("compEnabled").checked = !!comp.enabled;
+        $("compText").value = comp.text || "";
+
+        const th = ensurePath(c, ["themes"], { mode: "manual", default_theme: "classic", manual_theme: "classic", schedules: [] });
+        $("thMode").value = th.mode || "manual";
+        populateThemeSelect($("thDefault"), th.default_theme || "classic");
+        populateThemeSelect($("thManual"), th.manual_theme || "classic");
+        renderSchedules();
+
+        const jpP = ensurePath(c, ["overrides", "jackpots", "power"], { manual: false, billions: "00", tail: "00000000" });
+        const jpL = ensurePath(c, ["overrides", "jackpots", "lotto"], { manual: false, billions: "00", tail: "00000000" });
+        $("ovJpPowerManual").checked = !!jpP.manual;
+        $("ovJpPowerBillions").value = jpP.billions || "00";
+        $("ovJpPowerTail").value = jpP.tail || "00000000";
+        $("ovJpLottoManual").checked = !!jpL.manual;
+        $("ovJpLottoBillions").value = jpL.billions || "00";
+        $("ovJpLottoTail").value = jpL.tail || "00000000";
+        renderOverridesDraws();
+
+        const px = ensurePath(c, ["screen_protect", "pixel_shift"], { enabled: true, interval_sec: 300, offset_px: 3 });
+        $("spPixelEnabled").checked = !!px.enabled;
+        $("spPixelInterval").value = px.interval_sec ?? 300;
+        $("spPixelOffset").value = px.offset_px ?? 3;
+
+        const dm = ensurePath(c, ["screen_protect", "dimming"], { enabled: true, off_peak_brightness: 0.9, peak_start: "19:30", peak_end: "22:30" });
+        $("spDimEnabled").checked = !!dm.enabled;
+        $("spDimBrightness").value = dm.off_peak_brightness ?? 0.9;
+        $("spDimStart").value = dm.peak_start || "19:30";
+        $("spDimEnd").value = dm.peak_end || "22:30";
+
+        const sd = ensurePath(c, ["screen_protect", "second_desktop"], {
+          enabled: true, mode: "auto", board_duration_sec: 600, stay_duration_sec: 48,
+          poster_interval_sec: 8, pause_start: "20:30", pause_end: "22:10",
+          promo_title: "", promo_subtitle: "",
+        });
+        $("sdEnabled").checked = !!sd.enabled;
+        $("sdMode").value = sd.mode || "auto";
+        $("sdPosterInterval").value = sd.poster_interval_sec ?? 8;
+        $("sdBoardSec").value = sd.board_duration_sec ?? 600;
+        $("sdStaySec").value = sd.stay_duration_sec ?? 48;
+        $("sdPauseStart").value = sd.pause_start || "20:30";
+        $("sdPauseEnd").value = sd.pause_end || "22:10";
+        $("sdPromoTitle").value = sd.promo_title || "";
+        $("sdPromoSubtitle").value = sd.promo_subtitle || "";
+
+        const kk = ensurePath(c, ["kiosk"], { daily_reload_enabled: true, daily_reload_time: "03:30" });
+        $("kioskReloadEnabled").checked = !!kk.daily_reload_enabled;
+        $("kioskReloadTime").value = kk.daily_reload_time || "03:30";
+
+        renderPosters();
+        syncRawAreas();
+      }
+
+      function syncRawAreas() {
+        $("rawConfigArea").value = JSON.stringify(state.config, null, 2);
+        $("rawPostersArea").value = JSON.stringify({ posters: state.posters }, null, 2);
+      }
+
+      function renderMarqueeItems() {
+        const list = $("mqItemsList");
+        list.innerHTML = "";
+        const items = ensurePath(state.config, ["marquee", "items"], []);
+        items.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = it.enabled !== false;
+          chk.title = "啟用/停用";
+          chk.addEventListener("change", () => {
+            it.enabled = chk.checked;
+            markConfigDirty();
+            syncRawAreas();
+          });
+
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = it.text || "";
+          inp.addEventListener("input", () => {
+            it.text = inp.value;
+            markConfigDirty();
+            syncRawAreas();
+          });
+
+          const acts = document.createElement("div");
+          acts.className = "item-actions";
+
+          const up = document.createElement("button");
+          up.type = "button";
+          up.className = "btn btn-sm";
+          up.textContent = "↑";
+          up.disabled = idx === 0;
+          up.addEventListener("click", () => {
+            [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+            markConfigDirty();
+            renderMarqueeItems();
+            syncRawAreas();
+          });
+
+          const dn = document.createElement("button");
+          dn.type = "button";
+          dn.className = "btn btn-sm";
+          dn.textContent = "↓";
+          dn.disabled = idx === items.length - 1;
+          dn.addEventListener("click", () => {
+            [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]];
+            markConfigDirty();
+            renderMarqueeItems();
+            syncRawAreas();
+          });
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn btn-danger btn-sm";
+          del.textContent = "刪除";
+          del.addEventListener("click", () => {
+            items.splice(idx, 1);
+            markConfigDirty();
+            renderMarqueeItems();
+            syncRawAreas();
+          });
+
+          acts.append(up, dn, del);
+          row.append(chk, inp, acts);
+          list.appendChild(row);
+        });
+      }
+
+      function renderSchedules() {
+        const wrap = $("schedulesList");
+        wrap.innerHTML = "";
+        const schedules = ensurePath(state.config, ["themes", "schedules"], []);
+        schedules.forEach((sc, idx) => {
+          const card = document.createElement("div");
+          card.className = "schedule-card";
+
+          const head = document.createElement("div");
+          head.className = "schedule-head";
+
+          const en = document.createElement("label");
+          en.className = "check";
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = sc.enabled !== false;
+          chk.addEventListener("change", () => { sc.enabled = chk.checked; markConfigDirty(); syncRawAreas(); });
+          en.append(chk, document.createTextNode(" 啟用此排程"));
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn btn-danger btn-sm";
+          del.textContent = "移除排程";
+          del.addEventListener("click", () => {
+            schedules.splice(idx, 1);
+            markConfigDirty();
+            renderSchedules();
+            syncRawAreas();
+          });
+          head.append(en, del);
+
+          const g1 = document.createElement("div");
+          g1.className = "grid grid-4";
+          g1.innerHTML = `
+            <label class="field">排程名稱<input type="text" data-k="name" /></label>
+            <label class="field">開始日期<input type="date" data-k="start" /></label>
+            <label class="field">結束日期<input type="date" data-k="end" /></label>
+            <label class="field">套用主題<select data-k="theme"></select></label>
+          `;
+          g1.querySelector('[data-k="name"]').value = sc.name || "";
+          g1.querySelector('[data-k="start"]').value = sc.start || "";
+          g1.querySelector('[data-k="end"]').value = sc.end || "";
+          populateThemeSelect(g1.querySelector('[data-k="theme"]'), sc.theme || "classic");
+
+          const g2 = document.createElement("div");
+          g2.className = "grid grid-2";
+          g2.style.marginTop = "8px";
+          g2.innerHTML = `
+            <label class="field">節慶跑馬燈文字<input type="text" data-k="marquee_text" /></label>
+            <label class="field">公告卡標題<input type="text" data-k="notice_title" /></label>
+          `;
+          g2.querySelector('[data-k="marquee_text"]').value = sc.marquee_text || "";
+          g2.querySelector('[data-k="notice_title"]').value = sc.notice_title || "";
+
+          const bodyLbl = document.createElement("label");
+          bodyLbl.className = "field";
+          bodyLbl.style.marginTop = "8px";
+          bodyLbl.textContent = "公告卡內文";
+          const bodyInp = document.createElement("textarea");
+          bodyInp.dataset.k = "notice_body";
+          bodyInp.value = sc.notice_body || "";
+          bodyLbl.appendChild(bodyInp);
+
+          card.append(head, g1, g2, bodyLbl);
+          card.querySelectorAll("[data-k]").forEach((el) => {
+            el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+              sc[el.dataset.k] = el.value;
+              markConfigDirty();
+              syncRawAreas();
+            });
+          });
+
+          wrap.appendChild(card);
+        });
+      }
+
+      function renderOverridesDraws() {
+        const wrap = $("ovDrawsWrap");
+        wrap.innerHTML = "";
+        DRAW_META.forEach((m) => {
+          const d = ensurePath(state.config, ["overrides", "draws", m.key], {
+            manual: false,
+            period: "",
+            date: "",
+            numbers: [],
+            ...(m.hasSpecial ? { special: "" } : {}),
+          });
+          const card = document.createElement("div");
+          card.className = "schedule-card";
+          card.innerHTML = `
+            <div class="schedule-head">
+              <strong>${m.label}</strong>
+              <label class="check"><input type="checkbox" data-k="manual" /> 手動覆寫</label>
+            </div>
+            <div class="grid ${m.hasSpecial ? "grid-4" : "grid-3"}">
+              <label class="field">期別<input type="text" data-k="period" placeholder="例：115000117" /></label>
+              <label class="field">開獎日期<input type="text" data-k="date" placeholder="例：2026/12/28" /></label>
+              <label class="field">號碼（逗號分隔）<input type="text" data-k="numbers" /></label>
+              ${m.hasSpecial ? `<label class="field">特別號 / 第二區<input type="text" data-k="special" /></label>` : ""}
+            </div>
+          `;
+          card.querySelector('[data-k="manual"]').checked = !!d.manual;
+          card.querySelector('[data-k="period"]').value = d.period || "";
+          card.querySelector('[data-k="date"]').value = d.date || "";
+          card.querySelector('[data-k="numbers"]').value = Array.isArray(d.numbers) ? d.numbers.join(",") : "";
+          if (m.hasSpecial) card.querySelector('[data-k="special"]').value = d.special || "";
+
+          card.querySelectorAll("[data-k]").forEach((el) => {
+            const k = el.dataset.k;
+            el.addEventListener(k === "manual" ? "change" : "input", () => {
+              if (k === "manual") d.manual = el.checked;
+              else if (k === "numbers") d.numbers = el.value.split(",").map((s) => s.trim()).filter(Boolean);
+              else d[k] = el.value.trim();
+              markConfigDirty();
+              syncRawAreas();
+            });
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      function posterPreviewUrl(relPath) {
+        const clean = relPath.replace(/^\.\//, "");
+        const match = state.repoPosterFiles.find((f) => f.path === clean);
+        if (match && match.download_url) return match.download_url;
+        return `https://raw.githubusercontent.com/${state.repo}/${state.branch}/${clean}`;
+      }
+
+      function renderPosters() {
+        const grid = $("posterGrid");
+        grid.innerHTML = "";
+        state.posters.forEach((relPath, idx) => {
+          const clean = relPath.replace(/^\.\//, "");
+          const fileMeta = state.repoPosterFiles.find((f) => f.path === clean);
+
+          const card = document.createElement("div");
+          card.className = "poster-card";
+
+          const thumb = document.createElement("div");
+          thumb.className = "poster-thumb";
+          const img = document.createElement("img");
+          img.src = posterPreviewUrl(relPath);
+          img.alt = clean;
+          img.loading = "lazy";
+          thumb.appendChild(img);
+
+          const body = document.createElement("div");
+          body.className = "poster-body";
+
+          const p = document.createElement("div");
+          p.className = "poster-path";
+          p.textContent = `#${idx + 1}  ${relPath}`;
+
+          const controls = document.createElement("div");
+          controls.className = "poster-controls";
+
+          const up = document.createElement("button");
+          up.type = "button";
+          up.className = "btn btn-sm";
+          up.textContent = "↑";
+          up.disabled = idx === 0;
+          up.addEventListener("click", () => {
+            [state.posters[idx - 1], state.posters[idx]] = [state.posters[idx], state.posters[idx - 1]];
+            markPostersDirty();
+            renderPosters();
+            syncRawAreas();
+          });
+
+          const dn = document.createElement("button");
+          dn.type = "button";
+          dn.className = "btn btn-sm";
+          dn.textContent = "↓";
+          dn.disabled = idx === state.posters.length - 1;
+          dn.addEventListener("click", () => {
+            [state.posters[idx + 1], state.posters[idx]] = [state.posters[idx], state.posters[idx + 1]];
+            markPostersDirty();
+            renderPosters();
+            syncRawAreas();
+          });
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "btn btn-sm";
+          rm.textContent = "移除輪播";
+          rm.addEventListener("click", () => {
+            state.posters.splice(idx, 1);
+            markPostersDirty();
+            renderPosters();
+            syncRawAreas();
+          });
+
+          controls.append(up, dn, rm);
+
+          if (fileMeta) {
+            const delFile = document.createElement("button");
+            delFile.type = "button";
+            delFile.className = "btn btn-danger btn-sm";
+            delFile.textContent = "刪除圖檔";
+            delFile.addEventListener("click", () => deletePosterFile(fileMeta, relPath));
+            controls.appendChild(delFile);
+          }
+
+          body.append(p, controls);
+          card.append(thumb, body);
+          grid.appendChild(card);
+        });
+
+        // Show repo files in posters/ not currently in posters.json
+        const activeSet = new Set(state.posters.map((s) => s.replace(/^\.\//, "")));
+        const unlisted = state.repoPosterFiles.filter((f) => !activeSet.has(f.path));
+        const unlistedWrap = $("unlistedWrap");
+        const unlistedGrid = $("unlistedGrid");
+        unlistedGrid.innerHTML = "";
+        if (unlisted.length === 0) {
+          unlistedWrap.classList.add("hidden");
+        } else {
+          unlistedWrap.classList.remove("hidden");
+          unlisted.forEach((f) => {
+            const rel = `./${f.path}`;
+            const card = document.createElement("div");
+            card.className = "poster-card";
+            card.innerHTML = `
+              <div class="poster-thumb"><img src="${f.download_url}" alt="${f.name}" loading="lazy" /></div>
+              <div class="poster-body">
+                <div class="poster-path">${rel}</div>
+                <div class="poster-controls"></div>
+              </div>
+            `;
+            const c = card.querySelector(".poster-controls");
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "btn btn-primary btn-sm";
+            add.textContent = "＋ 加入輪播";
+            add.addEventListener("click", () => {
+              state.posters.push(rel);
+              markPostersDirty();
+              renderPosters();
+              syncRawAreas();
+            });
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn btn-danger btn-sm";
+            del.textContent = "刪除圖檔";
+            del.addEventListener("click", () => deletePosterFile(f, rel));
+            c.append(add, del);
+            unlistedGrid.appendChild(card);
+          });
+        }
+      }
+
+      async function saveConfig(customObj = null) {
+        const target = customObj || state.config;
+        target._updated_at = nowTaipeiIso();
+        const bodyStr = JSON.stringify(target, null, 2) + "\n";
+        const btn = $("btnSaveConfig");
+        btn.disabled = true;
+        try {
+          const res = await ghFetch("contents/config.json", {
+            method: "PUT",
+            body: JSON.stringify({
+              message: "chore: update config.json via admin.html",
+              content: b64EncodeUtf8(bodyStr),
+              sha: state.configSha,
+              branch: state.branch,
+            }),
+          });
+          state.config = target;
+          state.configSha = res.content.sha;
+          state.dirtyConfig = false;
+          updateDirtyUI();
+          syncRawAreas();
+          toast("已儲存 config.json 至 GitHub（約 1–2 分鐘後電視看板生效）", "ok");
+        } catch (err) {
+          if (err.status === 409) {
+            toast("發生版本衝突（409），請先點「重新載入」取得最新版本", "warn");
+          } else {
+            toast(`儲存 config.json 失敗：${err.message}`, "err");
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function savePosters(customList = null) {
+        const list = customList || state.posters;
+        const bodyStr = JSON.stringify({ posters: list }, null, 2) + "\n";
+        const btn = $("btnSavePosters");
+        btn.disabled = true;
+        try {
+          const res = await ghFetch("contents/posters.json", {
+            method: "PUT",
+            body: JSON.stringify({
+              message: "chore: update posters.json via admin.html",
+              content: b64EncodeUtf8(bodyStr),
+              sha: state.postersSha,
+              branch: state.branch,
+            }),
+          });
+          state.posters = list.slice();
+          state.postersSha = res.content.sha;
+          state.dirtyPosters = false;
+          updateDirtyUI();
+          renderPosters();
+          syncRawAreas();
+          toast("已儲存 posters.json 至 GitHub", "ok");
+        } catch (err) {
+          if (err.status === 409) {
+            toast("發生版本衝突（409），請先點「重新載入」取得最新版本", "warn");
+          } else {
+            toast(`儲存 posters.json 失敗：${err.message}`, "err");
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function handleUploadFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => /^image\/(jpeg|png|webp)$/i.test(f.type));
+        if (!files.length) {
+          toast("請選擇 JPG、PNG 或 WebP 圖片", "warn");
+          return;
+        }
+        let uploaded = 0;
+        for (const file of files) {
+          const safeName = sanitizeFilename(file.name);
+          const repoPath = `posters/${safeName}`;
+          const relPath = `./${repoPath}`;
+          const existing = state.repoPosterFiles.find((f) => f.path === repoPath);
+          if (existing && !confirm(`posters/${safeName} 已存在，確定要覆蓋嗎？`)) {
+            continue;
+          }
+          try {
+            toast(`正在上傳 ${safeName}...`, "warn");
+            const b64 = await fileToBase64(file);
+            const res = await ghFetch(`contents/${repoPath}`, {
+              method: "PUT",
+              body: JSON.stringify({
+                message: `chore: upload poster ${safeName} via admin.html`,
+                content: b64,
+                branch: state.branch,
+                ...(existing ? { sha: existing.sha } : {}),
+              }),
+            });
+            const meta = {
+              name: safeName,
+              path: repoPath,
+              sha: res.content.sha,
+              download_url: res.content.download_url,
+            };
+            const idx = state.repoPosterFiles.findIndex((f) => f.path === repoPath);
+            if (idx >= 0) state.repoPosterFiles[idx] = meta;
+            else state.repoPosterFiles.push(meta);
+
+            if (!state.posters.includes(relPath)) {
+              state.posters.push(relPath);
+            }
+            uploaded++;
+          } catch (err) {
+            toast(`上傳 ${safeName} 失敗：${err.message}`, "err");
+          }
+        }
+        if (uploaded > 0) {
+          renderPosters();
+          syncRawAreas();
+          await savePosters();
+        }
+      }
+
+      async function deletePosterFile(fileMeta, relPath) {
+        if (!confirm(`確定要從 GitHub 永久刪除 ${fileMeta.path} 嗎？`)) return;
+        try {
+          await ghFetch(`contents/${fileMeta.path}`, {
+            method: "DELETE",
+            body: JSON.stringify({
+              message: `chore: delete poster ${fileMeta.name} via admin.html`,
+              sha: fileMeta.sha,
+              branch: state.branch,
+            }),
+          });
+          state.repoPosterFiles = state.repoPosterFiles.filter((f) => f.path !== fileMeta.path);
+          const before = state.posters.length;
+          state.posters = state.posters.filter((p) => p.replace(/^\.\//, "") !== fileMeta.path);
+          renderPosters();
+          syncRawAreas();
+          if (state.posters.length !== before) {
+            await savePosters();
+          } else {
+            toast(`已刪除 ${fileMeta.path}`, "ok");
+          }
+        } catch (err) {
+          toast(`刪除失敗：${err.message}`, "err");
+        }
+      }
+
+      function bindField(id, getter, setter, evt = "input") {
+        $(id).addEventListener(evt, (e) => {
+          setter(e.target);
+          markConfigDirty();
+          syncRawAreas();
+        });
+      }
+
+      function initBindings() {
+        // Tabs
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            $(`tab-${btn.dataset.tab}`).classList.add("active");
+          });
+        });
+
+        // Auth
+        $("btnConnect").addEventListener("click", async () => {
+          state.repo = $("inpRepo").value.trim();
+          state.branch = $("inpBranch").value.trim() || "main";
+          state.token = $("inpToken").value.trim();
+          if (!state.repo || !state.token) {
+            toast("請填寫 Repository 與 Fine-grained PAT", "warn");
+            return;
+          }
+          if ($("chkRemember").checked) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              repo: state.repo,
+              branch: state.branch,
+              token: state.token,
+            }));
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+          await loadAll();
+        });
+
+        $("btnLogout").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.token = "";
+          $("inpToken").value = "";
+          $("editorWrap").classList.add("hidden");
+          $("btnReloadAll").classList.add("hidden");
+          $("btnSaveConfig").classList.add("hidden");
+          $("btnLogout").classList.add("hidden");
+          setConnPill("已登出", "");
+          toast("已清除瀏覽器中的 Token", "ok");
+        });
+
+        $("btnReloadAll").addEventListener("click", () => {
+          if ((state.dirtyConfig || state.dirtyPosters) && !confirm("目前有未儲存變更，確定要重新載入覆蓋嗎？")) {
+            return;
+          }
+          loadAll();
+        });
+
+        $("btnSaveConfig").addEventListener("click", () => saveConfig());
+        $("btnSavePosters").addEventListener("click", () => savePosters());
+
+        // Marquee & Notice bindings
+        bindField("mqEnabled", null, (el) => { state.config.marquee.enabled = el.checked; }, "change");
+        bindField("mqInterval", null, (el) => { state.config.marquee.interval_sec = Number(el.value) || 5; });
+        bindField("mqFontSize", null, (el) => { state.config.marquee.font_size = Number(el.value) || 60; });
+        bindField("mqUrgentEnabled", null, (el) => { state.config.marquee.urgent_enabled = el.checked; }, "change");
+        bindField("mqUrgentText", null, (el) => { state.config.marquee.urgent_text = el.value; });
+        $("btnAddMqItem").addEventListener("click", () => {
+          ensurePath(state.config, ["marquee", "items"], []).push({ text: "", enabled: true });
+          markConfigDirty();
+          renderMarqueeItems();
+          syncRawAreas();
+        });
+
+        bindField("ncEnabled", null, (el) => { state.config.notice_card.enabled = el.checked; }, "change");
+        bindField("ncShowToday", null, (el) => { state.config.notice_card.show_today_draws = el.checked; }, "change");
+        bindField("ncTitle", null, (el) => { state.config.notice_card.title = el.value; });
+        bindField("ncBody", null, (el) => { state.config.notice_card.body = el.value; });
+        bindField("discEnabled", null, (el) => { state.config.disclaimer.enabled = el.checked; }, "change");
+        bindField("discText", null, (el) => { state.config.disclaimer.text = el.value; });
+        bindField("compEnabled", null, (el) => { state.config.compliance_marquee.enabled = el.checked; }, "change");
+        bindField("compText", null, (el) => { state.config.compliance_marquee.text = el.value; });
+
+        // Themes
+        bindField("thMode", null, (el) => { state.config.themes.mode = el.value; }, "change");
+        bindField("thDefault", null, (el) => { state.config.themes.default_theme = el.value; }, "change");
+        bindField("thManual", null, (el) => { state.config.themes.manual_theme = el.value; }, "change");
+        $("btnAddSchedule").addEventListener("click", () => {
+          ensurePath(state.config, ["themes", "schedules"], []).push({
+            id: `sched_${Date.now()}`,
+            enabled: true,
+            name: "新節慶排程",
+            start: "",
+            end: "",
+            theme: "ram_spring",
+            marquee_text: "",
+            notice_title: "",
+            notice_body: "",
+          });
+          markConfigDirty();
+          renderSchedules();
+          syncRawAreas();
+        });
+
+        // Jackpot overrides
+        bindField("ovJpPowerManual", null, (el) => { state.config.overrides.jackpots.power.manual = el.checked; }, "change");
+        bindField("ovJpPowerBillions", null, (el) => { state.config.overrides.jackpots.power.billions = el.value; });
+        bindField("ovJpPowerTail", null, (el) => { state.config.overrides.jackpots.power.tail = el.value; });
+        bindField("ovJpLottoManual", null, (el) => { state.config.overrides.jackpots.lotto.manual = el.checked; }, "change");
+        bindField("ovJpLottoBillions", null, (el) => { state.config.overrides.jackpots.lotto.billions = el.value; });
+        bindField("ovJpLottoTail", null, (el) => { state.config.overrides.jackpots.lotto.tail = el.value; });
+
+        // Screen protect & second desktop
+        bindField("spPixelEnabled", null, (el) => { state.config.screen_protect.pixel_shift.enabled = el.checked; }, "change");
+        bindField("spPixelInterval", null, (el) => { state.config.screen_protect.pixel_shift.interval_sec = Number(el.value) || 300; });
+        bindField("spPixelOffset", null, (el) => { state.config.screen_protect.pixel_shift.offset_px = Number(el.value) || 3; });
+        bindField("spDimEnabled", null, (el) => { state.config.screen_protect.dimming.enabled = el.checked; }, "change");
+        bindField("spDimBrightness", null, (el) => { state.config.screen_protect.dimming.off_peak_brightness = Number(el.value) || 0.9; });
+        bindField("spDimStart", null, (el) => { state.config.screen_protect.dimming.peak_start = el.value; });
+        bindField("spDimEnd", null, (el) => { state.config.screen_protect.dimming.peak_end = el.value; });
+
+        bindField("sdEnabled", null, (el) => { state.config.screen_protect.second_desktop.enabled = el.checked; }, "change");
+        bindField("sdMode", null, (el) => { state.config.screen_protect.second_desktop.mode = el.value; }, "change");
+        bindField("sdPosterInterval", null, (el) => { state.config.screen_protect.second_desktop.poster_interval_sec = Number(el.value) || 8; });
+        bindField("sdBoardSec", null, (el) => { state.config.screen_protect.second_desktop.board_duration_sec = Number(el.value) || 600; });
+        bindField("sdStaySec", null, (el) => { state.config.screen_protect.second_desktop.stay_duration_sec = Number(el.value) || 48; });
+        bindField("sdPauseStart", null, (el) => { state.config.screen_protect.second_desktop.pause_start = el.value; });
+        bindField("sdPauseEnd", null, (el) => { state.config.screen_protect.second_desktop.pause_end = el.value; });
+        bindField("sdPromoTitle", null, (el) => { state.config.screen_protect.second_desktop.promo_title = el.value; });
+        bindField("sdPromoSubtitle", null, (el) => { state.config.screen_protect.second_desktop.promo_subtitle = el.value; });
+
+        bindField("kioskReloadEnabled", null, (el) => { state.config.kiosk.daily_reload_enabled = el.checked; }, "change");
+        bindField("kioskReloadTime", null, (el) => { state.config.kiosk.daily_reload_time = el.value; });
+
+        // Poster upload dropzone
+        const dz = $("dropzone");
+        const fp = $("filePoster");
+        dz.addEventListener("click", () => fp.click());
+        fp.addEventListener("change", (e) => {
+          handleUploadFiles(e.target.files);
+          fp.value = "";
+        });
+        dz.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+          handleUploadFiles(e.dataTransfer.files);
+        });
+
+        // Raw JSON
+        $("btnFormatRawConfig").addEventListener("click", () => {
+          try {
+            const obj = JSON.parse($("rawConfigArea").value);
+            $("rawConfigArea").value = JSON.stringify(obj, null, 2);
+            toast("JSON 格式正確", "ok");
+          } catch (err) {
+            toast(`JSON 語法錯誤：${err.message}`, "err");
+          }
+        });
+        $("btnSaveRawConfig").addEventListener("click", async () => {
+          try {
+            const obj = JSON.parse($("rawConfigArea").value);
+            await saveConfig(obj);
+            renderAll();
+          } catch (err) {
+            toast(`JSON 語法錯誤：${err.message}`, "err");
+          }
+        });
+        $("btnSaveRawPosters").addEventListener("click", async () => {
+          try {
+            const obj = JSON.parse($("rawPostersArea").value);
+            if (!Array.isArray(obj.posters)) throw new Error("posters 必須是陣列");
+            await savePosters(obj.posters);
+          } catch (err) {
+            toast(`JSON 語法錯誤：${err.message}`, "err");
+          }
+        });
+
+        window.addEventListener("beforeunload", (e) => {
+          if (state.dirtyConfig || state.dirtyPosters) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+      }
+
+      // Boot
+      initBindings();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.token) {
+          $("inpRepo").value = saved.repo || "DearJimmy/lottery-board-tv";
+          $("inpBranch").value = saved.branch || "main";
+          $("inpToken").value = saved.token;
+          state.repo = $("inpRepo").value.trim();
+          state.branch = $("inpBranch").value.trim();
+          state.token = saved.token;
+          loadAll();
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
