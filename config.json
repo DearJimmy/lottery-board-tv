@@ -111,11 +111,11 @@
   "themes": {
     "mode": "manual",
     "default_theme": "classic",
-    "manual_theme": "classic",
+    "manual_theme": "ram_spring",
     "schedules": [
       {
         "id": "christmas",
-        "enabled": true,
+        "enabled": false,
         "name": "聖誕節限定（松綠雪夜）",
         "start": "2026-12-20",
         "end": "2026-12-26",
@@ -187,7 +187,7 @@
     "check_interval_sec": 3600,
     "channel": "stable"
   },
-  "_updated_at": "2026-12-26T21:05:06.179388+08:00",
+  "_updated_at": "2026-12-29T13:40:08+08:00",
   "store_code": "store-01",
   "store_name": "門市 1",
   "alerts": {
