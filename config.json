@@ -169,8 +169,10 @@
     "enabled": true,
     "interval_sec": 8,
     "games": [
-      "lotto",
       "power",
+      "lotto",
+      "star3",
+      "star4",
       "daily539"
     ]
   },

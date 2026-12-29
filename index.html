@@ -2179,8 +2179,8 @@
     <div class="top-hud-bar" id="top-hud-bar">
       <div class="carousel-widget" id="carousel-widget" aria-label="最新一期開獎輪播">
         <div class="carousel-tabs" id="carousel-tabs">
-          <button type="button" class="carousel-tab active" data-game="lotto">大樂透</button>
-          <button type="button" class="carousel-tab" data-game="power">威力彩</button>
+          <button type="button" class="carousel-tab active" data-game="power">威力彩</button>
+          <button type="button" class="carousel-tab" data-game="lotto">大樂透</button>
           <button type="button" class="carousel-tab" data-game="star3">3星彩</button>
           <button type="button" class="carousel-tab" data-game="star4">4星彩</button>
           <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
@@ -3469,7 +3469,7 @@
     }
 
     // === P1: 頂部焦點帶、三彩種自動輪播、底部雙軌跑馬燈、Stale Data Guard 狀態燈 ===
-    let p1CarouselGames = ["lotto", "power", "star3", "star4", "daily539"];
+    let p1CarouselGames = ["power", "lotto", "star3", "star4", "daily539"];
     let p1CarouselIdx = 0;
     let p1CarouselTimer = null;
     let p1CarouselIntervalSec = 8;
@@ -3567,7 +3567,7 @@
       const enabled = cCfg.enabled !== false && !p1CarouselHiddenByUser;
       if (w) w.classList.toggle("hidden", !enabled);
 
-      const newGames = Array.isArray(cCfg.games) && cCfg.games.length ? cCfg.games.slice() : ["lotto", "power", "star3", "star4", "daily539"];
+      const newGames = Array.isArray(cCfg.games) && cCfg.games.length ? cCfg.games.slice() : ["power", "lotto", "star3", "star4", "daily539"];
       ["star3", "star4"].forEach(function(sg) { if (newGames.indexOf(sg) === -1) newGames.push(sg); });
       const newSec = Math.max(4, Number(cCfg.interval_sec) || 8);
       if (p1CarouselTimer && newSec === p1CarouselIntervalSec && JSON.stringify(newGames) === JSON.stringify(p1CarouselGames)) {
@@ -3649,7 +3649,7 @@
       window.__storeCode = String((config && config.store_code) || "").trim();
       p1LatestMerged = merged;
       updateJackpotFocusStrip(merged, config);
-      renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "lotto");
+      renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "power");
       ensureCarouselTimer(config);
       updateDualMarquee(config);
       updateStaleGuardLamp(lottery);
