@@ -674,8 +674,11 @@
             <span>一鍵切換／預覽</span>
             <button type="button" class="btn sm secondary" onclick="quickLockTheme('classic')">平日經典版</button>
             <button type="button" class="btn sm secondary" onclick="quickLockTheme('ram_spring')">新春期間</button>
-            <button type="button" class="btn sm secondary" onclick="quickLockTheme('christmas')">聖誕節限定</button>
-            <button type="button" class="btn sm secondary" onclick="quickLockTheme('dongzhi')">冬至限定</button>
+            <select id="theme-festival-select" class="btn sm secondary" aria-label="節慶日主題選單" onchange="onSelectFestivalTheme(this)" style="background:#4b090e;color:#fde68a;border:1px solid rgba(245,207,115,0.45);border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;">
+              <option value="" style="background:#3a070b;color:#fde68a;">節慶日 ▾</option>
+              <option value="christmas" style="background:#3a070b;color:#fef3c7;">聖誕節限定</option>
+              <option value="dongzhi" style="background:#3a070b;color:#fef3c7;">冬至限定</option>
+            </select>
           </div>
         </div>
 
@@ -1402,10 +1405,16 @@
       syncRawAreas();
     }
 
+    function onSelectFestivalTheme(sel) {
+      if (!sel || !sel.value) return;
+      quickLockTheme(sel.value);
+    }
     function quickLockTheme(themeId) {
       app.config.themes.mode = "manual";
       app.config.themes.manual_theme = themeId;
       document.getElementById("tm-manual").checked = true;
+      const fSel = document.getElementById("theme-festival-select");
+      if (fSel) fSel.value = Array.from(fSel.options).some(function(o) { return o.value === themeId; }) ? themeId : "";
       updateThemeActiveBadge();
       setDirtyConfig(true);
       syncRawAreas();
