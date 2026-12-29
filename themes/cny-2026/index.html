@@ -408,14 +408,20 @@
       txt.textContent = st === "fallback" ? "攔截假資料" : st === "stale_cache" ? "快取備援" : "正常";
       document.getElementById("status-pill").textContent = `${label} · ${String(data.updated_at || "").replace("T", " ").slice(0, 19)}`;
     }
+    const DATA_SOURCES = [
+      { url: "https://dearjimmy.github.io/lottery-board-data/lottery.json", label: "雲端即時同步" },
+      { url: "../../lottery.json", label: "本地備援同步" }
+    ];
     async function refreshAll() {
-      try {
-        const res = await fetch(`../../lottery.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(res.status);
-        applyData(await res.json(), "官方同步正常");
-      } catch (e) {
-        document.getElementById("status-pill").textContent = "讀取 lottery.json 失敗";
+      for (const src of DATA_SOURCES) {
+        try {
+          const res = await fetch(`${src.url}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(res.status);
+          applyData(await res.json(), src.label);
+          return;
+        } catch (_) {}
       }
+      document.getElementById("status-pill").textContent = "讀取 lottery.json 失敗";
     }
     document.querySelectorAll(".carousel-tab").forEach((btn, i) => {
       btn.addEventListener("click", () => { carouselIdx = i; renderCarousel(btn.dataset.game); });
