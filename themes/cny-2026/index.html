@@ -96,44 +96,46 @@
 
     /* === 卡片紅色標題槽（期號 | 開獎日） === */
     .hdr-meta {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
-      color: #fff7dc;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      color: #fffbe8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
       line-height: 1;
       letter-spacing: 0.2px;
     }
     .hdr-meta.row2 {
-      font-size: 18px;
+      font-size: 20px;
       letter-spacing: 0.1px;
     }
     .hdr-meta.row2-daily {
-      font-size: 19px;
+      font-size: 20px;
       letter-spacing: 0.15px;
     }
 
     /* === 精確座標定位彩球（透明背景直接呈現底圖金環與紅球質感） === */
     .ball-pin {
       position: absolute;
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
       transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 46px;
+      font-size: 48px;
       font-weight: 900;
-      color: #141414;
-      letter-spacing: -1.5px;
+      color: #111111;
+      -webkit-text-stroke: 0.7px #111111;
+      letter-spacing: -1.2px;
       line-height: 1;
     }
     .ball-pin.special {
       color: #ffffff;
-      font-size: 45px;
+      font-size: 46px;
+      -webkit-text-stroke: 0.7px #ffffff;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
     .ball-pin.sm {
-      font-size: 44px;
+      font-size: 46px;
     }
 
     /* === 底部金色頭獎文字條 === */
@@ -180,41 +182,41 @@
 
         <!-- 右上角即時時間橫條 -->
         <div class="slot-box top-right-meta" id="top-right-meta" style="left: 1412px; top: 14px; width: 492px; height: 36px;">
-          115年農曆新春開獎 | 更新中...
+          農曆新春開獎 | 更新中...
         </div>
 
         <!-- 威力彩（左上） -->
-        <div class="slot-box hdr-meta" id="super-meta" style="left: 394px; top: 418px; width: 350px; height: 38px;">
+        <div class="slot-box hdr-meta" id="super-meta" style="left: 372px; top: 418px; width: 360px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="super-balls-layer"></div>
-        <div class="slot-box ftr-slot" style="left: 254px; top: 626px; width: 482px; height: 48px;">
+        <div class="slot-box ftr-slot" style="left: 263px; top: 629px; width: 471px; height: 52px;">
           本期頭獎預估：<span class="hl" id="super-jackpot">更新中</span>
         </div>
 
         <!-- 大樂透（右上） -->
-        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1314px; top: 418px; width: 354px; height: 38px;">
+        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1300px; top: 418px; width: 360px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="lotto-balls-layer"></div>
-        <div class="slot-box ftr-slot" style="left: 1188px; top: 626px; width: 468px; height: 48px;">
+        <div class="slot-box ftr-slot" style="left: 1186px; top: 629px; width: 470px; height: 52px;">
           本期頭獎預估：<span class="hl" id="lotto-jackpot">更新中</span>
         </div>
 
         <!-- 3星彩（左下） -->
-        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 214px; top: 728px; width: 372px; height: 34px;">
-          第 -- 期 | 開獎日期：--/--/--
+        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 214px; top: 722px; width: 360px; height: 34px;">
+          第 -- 期 | 開獎日 --/--
         </div>
         <div id="star3-balls-layer"></div>
 
         <!-- 4星彩（中下） -->
-        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 826px; top: 728px; width: 378px; height: 34px;">
-          第 -- 期 | 開獎日期：--/--/--
+        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 836px; top: 722px; width: 360px; height: 34px;">
+          第 -- 期 | 開獎日 --/--
         </div>
         <div id="star4-balls-layer"></div>
 
         <!-- 今彩539（右下） -->
-        <div class="slot-box hdr-meta row2-daily" id="daily-meta" style="left: 1460px; top: 728px; width: 348px; height: 34px;">
+        <div class="slot-box hdr-meta row2-daily" id="daily-meta" style="left: 1456px; top: 722px; width: 360px; height: 34px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="daily-balls-layer"></div>
@@ -247,13 +249,13 @@
     let latestData = {};
 
     const BALL_COORDS = {
-      power: [[148, 564], [252, 564], [362, 564], [476, 564], [588, 564], [691, 564]],
-      powerSpecial: [844, 568],
-      lotto: [[1071, 564], [1181, 564], [1292, 564], [1402, 564], [1511, 564], [1614, 564]],
-      lottoSpecial: [1768, 568],
-      star3: [[227, 872], [343, 872], [458, 872]],
-      star4: [[786, 870], [901, 870], [1013, 870], [1130, 870]],
-      daily539: [[1360, 868], [1463, 868], [1566, 868], [1671, 868], [1773, 868]]
+      power: [[150, 562], [260, 562], [370, 562], [479, 562], [590, 562], [698, 562]],
+      powerSpecial: [845, 565],
+      lotto: [[1072, 562], [1183, 562], [1292, 562], [1402, 562], [1512, 562], [1623, 562]],
+      lottoSpecial: [1769, 565],
+      star3: [[229, 874], [344, 874], [459, 874]],
+      star4: [[788, 874], [902, 874], [1017, 874], [1132, 874]],
+      daily539: [[1369, 868], [1472, 868], [1574, 868], [1678, 868], [1780, 868]]
     };
 
     function fitStage() {
@@ -308,7 +310,7 @@
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       const ss = String(now.getSeconds()).padStart(2, "0");
-      document.getElementById("top-right-meta").textContent = `${y - 1911}年農曆新春開獎 | ${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+      document.getElementById("top-right-meta").textContent = `農曆新春開獎 | ${y}/${m}/${d} ${hh}:${mm}:${ss}`;
     }
     function applyData(data, label) {
       latestData = data || {};
@@ -324,11 +326,11 @@
         document.getElementById("lotto-jackpot").textContent = fmtJpShort(data, "lotto");
       }
       if (dr.star3) {
-        document.getElementById("star3-meta").textContent = `第 ${dr.star3.period} 期 | 開獎日期：${fmtYMD(dr.star3.date)}`;
+        document.getElementById("star3-meta").textContent = `第 ${dr.star3.period} 期 | 開獎日 ${fmtMD(dr.star3.date)}`;
         renderPinnedBalls("star3-balls-layer", dr.star3.numbers, BALL_COORDS.star3, null, null, true, false);
       }
       if (dr.star4) {
-        document.getElementById("star4-meta").textContent = `第 ${dr.star4.period} 期 | 開獎日期：${fmtYMD(dr.star4.date)}`;
+        document.getElementById("star4-meta").textContent = `第 ${dr.star4.period} 期 | 開獎日 ${fmtMD(dr.star4.date)}`;
         renderPinnedBalls("star4-balls-layer", dr.star4.numbers, BALL_COORDS.star4, null, null, true, false);
       }
       if (dr.daily539) {
