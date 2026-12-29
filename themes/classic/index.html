@@ -3057,8 +3057,8 @@
         const [rLot, rCfg, rRules, rThemes] = await Promise.all([
           fetch("https://dearjimmy.github.io/lottery-board-data/lottery.json?t=" + ts, { cache: "no-store" }),
           fetch("../../config.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; }),
-          fetch("./rules.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; }),
-          fetch("./themes.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; })
+          fetch("../../rules.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; }),
+          fetch("../../themes.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; })
         ]);
         if (!rLot.ok) throw new Error("lottery HTTP " + rLot.status);
         const lottery = await rLot.json();
@@ -3229,7 +3229,11 @@
         if (!r.ok) return;
         const data = await r.json();
         if (data && Array.isArray(data.posters)) {
-          spPosters = data.posters;
+          spPosters = data.posters.map(function(u) {
+            const s = String(u || "").trim();
+            if (/^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+            return "../../" + s.replace(/^\.\//, "");
+          });
           spPostersVer = data.updated_at || "";
           // Preload posters once so transitions never flash
           spPosters.forEach(function(u) {
