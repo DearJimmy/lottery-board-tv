@@ -7,6 +7,7 @@
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#7f1016" />
   <meta name="color-scheme" content="light only" />
+  <link rel="stylesheet" href="../../shared/second-desktop.css?v=20261229-1" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -154,41 +155,6 @@
       margin: 0 3px;
     }
 
-    /* === 第二畫面（保留輪播順序：威力彩 > 大樂透 > 3星彩 > 4星彩 > 今彩539） === */
-    .second-desktop {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      flex: 0 0 100vw;
-      overflow: hidden;
-      background: radial-gradient(circle at 20% 20%, #0f4c81 0%, #092540 55%, #051324 100%);
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .sd-promo { width: min(1440px, 92vw); padding: 56px 64px; border-radius: 36px; background: linear-gradient(145deg, rgba(16, 72, 122, 0.92) 0%, rgba(10, 39, 72, 0.95) 100%); border: 2px solid rgba(125, 211, 252, 0.45); display: flex; flex-direction: column; gap: 28px; }
-    .sd-promo-title { font-size: 48px; font-weight: 900; color: #fef08a; }
-    .sd-jp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .sd-jp-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(186, 230, 253, 0.35); border-radius: 24px; padding: 28px 32px; }
-    .sd-jp-label { font-size: 24px; color: #bae6fd; font-weight: 700; margin-bottom: 10px; }
-    .sd-jp-amount { font-size: 48px; font-weight: 900; color: #ffffff; }
-    .top-hud-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: 16px; height: 58px; padding: 0 22px; border-radius: 999px; background: rgba(34, 3, 6, 0.88); border: 2px solid rgba(245, 207, 115, 0.58); white-space: nowrap; }
-    .carousel-widget { display: inline-flex; align-items: center; gap: 10px; color: #fff6d2; }
-    .carousel-tabs { display: flex; gap: 4px; }
-    .carousel-tab { border: 1.5px solid rgba(245, 207, 115, 0.38); background: rgba(255, 255, 255, 0.08); color: #fde68a; border-radius: 999px; padding: 4px 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .carousel-tab.active { background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%); color: #3f0909; border-color: #fde047; }
-    .carousel-body { display: flex; align-items: center; gap: 8px; }
-    .carousel-meta { font-size: 16px; color: #fde68a; font-weight: 700; }
-    .carousel-balls { display: flex; gap: 6px; }
-    .c-ball { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #fff; }
-    .c-ball.power { background: #136423; }
-    .c-ball.lotto { background: #114084; }
-    .c-ball.star3 { background: #8b0d0d; }
-    .c-ball.star4 { background: #9c166f; }
-    .c-ball.daily539 { background: #c44d07; }
-    .c-ball.special { border: 1.5px solid #fde047; background: #8b0d0d; }
-
     /* === 右下角狀態燈 === */
     .bottom-right-pills { position: fixed; right: 14px; bottom: 8px; z-index: 150; display: inline-flex; align-items: center; gap: 6px; opacity: 0.92; }
     .theme-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; border: 1px solid #fde047; background: rgba(120, 12, 16, 0.96); color: #fff6d2; font-size: 11px; font-weight: 800; }
@@ -256,31 +222,8 @@
       </div>
     </main>
 
-    <!-- 第二畫面 -->
-    <section class="second-desktop" id="second-desktop">
-      <div class="sd-promo" id="sd-promo">
-        <div class="sd-promo-title">今日頭獎與開獎提醒</div>
-        <div class="sd-jp-grid">
-          <div class="sd-jp-card"><div class="sd-jp-label">威力彩 頭獎預估</div><div class="sd-jp-amount" id="sd-jp-power">-</div></div>
-          <div class="sd-jp-card"><div class="sd-jp-label">大樂透 頭獎預估</div><div class="sd-jp-amount" id="sd-jp-lotto">-</div></div>
-        </div>
-      </div>
-      <div class="top-hud-bar">
-        <div class="carousel-widget" id="carousel-widget">
-          <div class="carousel-tabs" id="carousel-tabs">
-            <button type="button" class="carousel-tab active" data-game="power">威力彩</button>
-            <button type="button" class="carousel-tab" data-game="lotto">大樂透</button>
-            <button type="button" class="carousel-tab" data-game="star3">3星彩</button>
-            <button type="button" class="carousel-tab" data-game="star4">4星彩</button>
-            <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
-          </div>
-          <div class="carousel-body">
-            <span class="carousel-meta" id="carousel-meta">載入中...</span>
-            <div class="carousel-balls" id="carousel-balls"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- 共用第二畫面（由 shared/second-desktop.js 掛載） -->
+    <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播"></section>
   </div>
 
   <div class="bottom-right-pills">
@@ -298,11 +241,10 @@
     </div>
   </div>
 
+  <script src="../../shared/second-desktop.js?v=20261229-1"></script>
   <script>
     const STAGE_W = 1920, STAGE_H = 1080;
-    let latestData = {}, spInSecond = false;
-    const CAROUSEL_ORDER = ["power", "lotto", "star3", "star4", "daily539"];
-    let carouselIdx = 0;
+    let latestData = {};
 
     const BALL_COORDS = {
       power: [[148, 564], [252, 564], [362, 564], [476, 564], [588, 564], [691, 564]],
@@ -324,9 +266,7 @@
       else document.exitFullscreen().catch(() => {});
     }
     function toggleSecondDesktopPreview() {
-      spInSecond = !spInSecond;
-      document.getElementById("desktop-track").classList.toggle("show-secondary", spInSecond);
-      document.getElementById("btn-toggle-sd").textContent = spInSecond ? "返回主看板" : "第二桌面";
+      if (window.SharedSecondDesktop) window.SharedSecondDesktop.togglePreview();
     }
     function fmtMD(d) {
       if (!d) return "--/--";
@@ -370,18 +310,6 @@
       const ss = String(now.getSeconds()).padStart(2, "0");
       document.getElementById("top-right-meta").textContent = `${y - 1911}年農曆新春開獎 | ${y}/${m}/${d} ${hh}:${mm}:${ss}`;
     }
-    function renderCarousel(game) {
-      const dr = (latestData && (latestData.draws || latestData)) || {};
-      const d = dr[game];
-      document.querySelectorAll(".carousel-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.game === game));
-      const meta = document.getElementById("carousel-meta"), balls = document.getElementById("carousel-balls");
-      if (!d) { meta.textContent = "尚無資料"; balls.innerHTML = ""; return; }
-      meta.textContent = `第 ${d.period} 期 (${fmtMD(d.date)})`;
-      const nums = d.numbers_sort || d.numbers || [];
-      let html = nums.map(n => `<span class="c-ball ${game}">${game === "star3" || game === "star4" ? n : pad2(n)}</span>`).join("");
-      if (d.special !== undefined && d.special !== null && d.special !== "") html += `<span class="c-ball special">${pad2(d.special)}</span>`;
-      balls.innerHTML = html;
-    }
     function applyData(data, label) {
       latestData = data || {};
       const dr = latestData.draws || latestData;
@@ -407,9 +335,7 @@
         document.getElementById("daily-meta").textContent = `第 ${dr.daily539.period} 期 | 開獎日 ${fmtMD(dr.daily539.date)}`;
         renderPinnedBalls("daily-balls-layer", dr.daily539.numbers_sort || dr.daily539.numbers, BALL_COORDS.daily539, null, null, true, true);
       }
-      document.getElementById("sd-jp-power").textContent = fmtJpShort(data, "power");
-      document.getElementById("sd-jp-lotto").textContent = fmtJpShort(data, "lotto");
-      renderCarousel(CAROUSEL_ORDER[carouselIdx] || "power");
+      if (window.SharedSecondDesktop) window.SharedSecondDesktop.setData(data);
       const st = String((data.meta && data.meta.source_status) || "ok").toLowerCase();
       const lamp = document.getElementById("guard-lamp"), txt = document.getElementById("guard-text");
       lamp.className = "guard-lamp " + (st === "fallback" ? "fallback" : st === "stale_cache" ? "stale_cache" : "ok");
@@ -431,20 +357,22 @@
       }
       document.getElementById("status-pill").textContent = "讀取 lottery.json 失敗";
     }
-    document.querySelectorAll(".carousel-tab").forEach((btn, i) => {
-      btn.addEventListener("click", () => { carouselIdx = i; renderCarousel(btn.dataset.game); });
-    });
     window.addEventListener("resize", fitStage);
     window.addEventListener("keydown", e => { if (e.code === "KeyG") toggleCalib(); });
     fitStage();
     updateClock();
     setInterval(updateClock, 1000);
+    if (window.SharedSecondDesktop) {
+      window.SharedSecondDesktop.init({
+        basePath: "../../",
+        trackId: "desktop-track",
+        containerId: "second-desktop",
+        shiftTargetId: "stage-canvas",
+        toggleBtnId: "btn-toggle-sd"
+      });
+    }
     refreshAll();
     setInterval(refreshAll, 30000);
-    setInterval(() => {
-      carouselIdx = (carouselIdx + 1) % CAROUSEL_ORDER.length;
-      renderCarousel(CAROUSEL_ORDER[carouselIdx]);
-    }, 6000);
   </script>
 </body>
 </html>
