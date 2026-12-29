@@ -128,7 +128,7 @@
         "id": "spring",
         "enabled": true,
         "name": "新春期間（金羊獻瑞・開春）",
-        "start": "2027-02-13",
+        "start": "2026-12-29",
         "end": "2027-02-28",
         "theme": "ram_spring",
         "marquee_text": "開春迎財好手氣，金羊報喜福氣滿滿！",
@@ -187,7 +187,7 @@
     "check_interval_sec": 3600,
     "channel": "stable"
   },
-  "_updated_at": "2026-12-29T13:40:08+08:00",
+  "_updated_at": "2026-12-29T13:41:06+08:00",
   "store_code": "store-01",
   "store_name": "門市 1",
   "alerts": {
