@@ -66,7 +66,7 @@
       width: 1920px;
       height: 1080px;
       flex: 0 0 auto;
-      background: #6a0000 url("./bg_cny_2026_template.jpg?v=2026_tpl1") 0 0 / 1920px 1080px no-repeat;
+      background: #6a0000 url("./bg_cny_2026_template.jpg?v=2026_tpl2") 0 0 / 1920px 1080px no-repeat;
       transform-origin: center center;
       overflow: hidden;
       user-select: none;
@@ -240,6 +240,18 @@
     .pin-key { height: 48px; border: 0; border-radius: 10px; background: #334155; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
     .pin-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pin-modal-actions button { height: 40px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; }
+
+    /* === 覆蓋樣式：隱藏與底圖重複的 HTML Logo 與底部文字，期別文字靠右對齊 === */
+    .hdr-logo {
+      display: none !important;
+    }
+    .hdr-slot {
+      justify-content: flex-end !important;
+      padding-right: 28px !important;
+    }
+    .ftr-slot {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
