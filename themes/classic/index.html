@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#7f1016" />
   <meta name="color-scheme" content="light only" />
+  <link rel="stylesheet" href="../../shared/second-desktop.css?v=20261229-1" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2144,58 +2145,8 @@
     </main>
     </div>
   </div>
-  <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播">
-    <iframe class="sd-iframe" id="sd-iframe" title="第二桌面自訂網頁" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
-    <div class="sd-poster-wrap" id="sd-poster-wrap">
-      <div class="sd-poster-bg" id="sd-poster-bg" aria-hidden="true"></div>
-      <img class="sd-poster-img" id="sd-poster-img-a" alt="宣傳海報" />
-      <img class="sd-poster-img" id="sd-poster-img-b" alt="宣傳海報" />
-      <div class="sd-poster-dots" id="sd-poster-dots" aria-hidden="true"></div>
-    </div>
-    <div class="sd-promo" id="sd-promo">
-      <div class="sd-promo-top">
-        <div>
-          <div class="sd-date" id="sd-date">-</div>
-          <div class="sd-promo-title" id="sd-promo-title">今日頭獎與開獎提醒</div>
-        </div>
-        <div class="sd-clock" id="sd-clock">--:--</div>
-      </div>
-      <div class="sd-jp-grid">
-        <div class="sd-jp-card">
-          <div class="sd-jp-label">威力彩 頭獎預估</div>
-          <div class="sd-jp-amount" id="sd-jp-power">-</div>
-        </div>
-        <div class="sd-jp-card">
-          <div class="sd-jp-label">大樂透 頭獎預估</div>
-          <div class="sd-jp-amount" id="sd-jp-lotto">-</div>
-        </div>
-      </div>
-      <div class="sd-promo-footer">
-        <span id="sd-promo-subtitle">歡迎至櫃檯選購，祝您中大獎！</span>
-        <div class="sd-games-badges" id="sd-games-badges"></div>
-      </div>
-    </div>
-    <!-- 第二畫面專屬放大版開獎資訊列（5 彩種輪播） -->
-    <div class="top-hud-bar" id="top-hud-bar">
-      <div class="carousel-widget" id="carousel-widget" aria-label="最新一期開獎輪播">
-        <div class="carousel-tabs" id="carousel-tabs">
-          <button type="button" class="carousel-tab active" data-game="power">威力彩</button>
-          <button type="button" class="carousel-tab" data-game="lotto">大樂透</button>
-          <button type="button" class="carousel-tab" data-game="star3">3星彩</button>
-          <button type="button" class="carousel-tab" data-game="star4">4星彩</button>
-          <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
-        </div>
-        <div class="carousel-body" id="carousel-body">
-          <span class="carousel-meta" id="carousel-meta">載入中...</span>
-          <div class="carousel-balls" id="carousel-balls"></div>
-        </div>
-      </div>
-    </div>
-    <div class="sd-countdown-wrap" id="sd-countdown-wrap" aria-live="off">
-      <div class="sd-countdown-pill" id="sd-countdown-label">準備返回開獎看板...</div>
-      <div class="sd-countdown-track"><div class="sd-countdown-bar" id="sd-countdown-bar"></div></div>
-    </div>
-  </section>
+  <!-- 共用第二畫面（由 shared/second-desktop.js 掛載） -->
+  <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播"></section>
   </div>
   <div class="sd-indicator" id="sd-indicator"></div>
 
@@ -3131,345 +3082,27 @@
       initScreenProtection();
     });
 
-    // === 螢幕防殘影（像素微移／離峰微調暗／第二桌面向右滑入輪播） ===
-    const SHIFT_PATTERN = [
-      [0, 0], [1, 0], [1, 1], [0, 1], [-1, 1],
-      [-1, 0], [-1, -1], [0, -1], [1, -1]
-    ];
-    let spConfig = {
-      pixel_shift: { enabled: true, interval_sec: 300, offset_px: 3 },
-      dimming: { enabled: true, off_peak_brightness: 0.9, peak_start: "19:30", peak_end: "22:30" },
-      second_desktop: {
-        enabled: true,
-        mode: "auto",
-        board_duration_sec: 600,
-        stay_duration_sec: 48,
-        poster_interval_sec: 8,
-        auto_full_cycle: true,
-        pause_start: "20:30",
-        pause_end: "22:10",
-        iframe_url: "",
-        promo_title: "今日頭獎與開獎提醒",
-        promo_subtitle: "歡迎至櫃檯選購，祝您中大獎！"
-      }
-    };
-    let spLatestLottery = {};
-    let spShiftIdx = 0;
-    let spLastShiftAt = 0;
-    let spLastDimCheckAt = 0;
-    let spInSecond = false;
-    let spManualSecond = false;
-    let spStateChangedAt = Date.now();
-    let spPosters = [];
-    let spPostersVer = "";
-    let spPosterIdx = 0;
-    let spPosterLayer = "a";
-    let spCurrentPosterShown = -1;
-    let spLastPosterAt = 0;
-    let spLastPostersFetchAt = 0;
-    let spCurrentIframeUrl = "";
-    let spCountdownTimer = null;
-
-    function parseHmToMin(hm, fallback) {
-      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
-      if (!m) return fallback;
-      return Number(m[1]) * 60 + Number(m[2]);
-    }
-    function isInTimeWindow(nowMin, startHm, endHm) {
-      const s = parseHmToMin(startHm, -1);
-      const e = parseHmToMin(endHm, -1);
-      if (s < 0 || e < 0) return false;
-      if (s <= e) return nowMin >= s && nowMin <= e;
-      return nowMin >= s || nowMin <= e;
-    }
+    // === 螢幕防殘影與第二桌面（已委派至共用模組 shared/second-desktop.js） ===
     function updateScreenProtectConfig(lottery, config) {
-      if (lottery && typeof lottery === "object") spLatestLottery = lottery;
-      const raw = (config && config.screen_protect) || {};
-      if (raw.pixel_shift) spConfig.pixel_shift = Object.assign({}, spConfig.pixel_shift, raw.pixel_shift);
-      if (raw.dimming) spConfig.dimming = Object.assign({}, spConfig.dimming, raw.dimming);
-      if (raw.second_desktop) spConfig.second_desktop = Object.assign({}, spConfig.second_desktop, raw.second_desktop);
-      renderSecondDesktopContent();
-      applyOffPeakDimming();
-    }
-    function applyPixelShift(nowMs) {
-      const el = document.getElementById("stage-shift");
-      if (!el) return;
-      const ps = spConfig.pixel_shift || {};
-      if (!ps.enabled) {
-        el.style.transform = "translate(0px, 0px)";
-        return;
-      }
-      const intervalMs = Math.max(30, Number(ps.interval_sec) || 300) * 1000;
-      if (spLastShiftAt && (nowMs - spLastShiftAt) < intervalMs) return;
-      spLastShiftAt = nowMs;
-      const offset = Math.max(1, Math.min(8, Number(ps.offset_px) || 3));
-      const pt = SHIFT_PATTERN[spShiftIdx % SHIFT_PATTERN.length];
-      spShiftIdx += 1;
-      el.style.transform = "translate(" + (pt[0] * offset) + "px, " + (pt[1] * offset) + "px)";
-    }
-    function applyOffPeakDimming() {
-      const track = document.getElementById("desktop-track");
-      if (!track) return;
-      const dm = spConfig.dimming || {};
-      if (!dm.enabled) {
-        track.style.filter = "brightness(1)";
-        return;
-      }
-      const tw = getTaipeiNow();
-      const nowMin = tw.getHours() * 60 + tw.getMinutes();
-      const inPeak = isInTimeWindow(nowMin, dm.peak_start || "19:30", dm.peak_end || "22:30");
-      const b = inPeak ? 1 : Math.max(0.75, Math.min(1, Number(dm.off_peak_brightness) || 0.9));
-      track.style.filter = "brightness(" + b.toFixed(2) + ")";
-    }
-    async function fetchPostersIfNeeded(nowMs) {
-      if (spLastPostersFetchAt && (nowMs - spLastPostersFetchAt) < 60000) return;
-      spLastPostersFetchAt = nowMs;
-      try {
-        const r = await fetch("../../posters.json?t=" + nowMs, { cache: "no-store" });
-        if (!r.ok) return;
-        const data = await r.json();
-        if (data && Array.isArray(data.posters)) {
-          spPosters = data.posters.map(function(u) {
-            const s = String(u || "").trim();
-            if (/^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
-            return "../../" + s.replace(/^\.\//, "");
-          });
-          spPostersVer = data.updated_at || "";
-          // Preload posters once so transitions never flash
-          spPosters.forEach(function(u) {
-            const im = new Image();
-            im.src = spPostersVer ? (u + "?v=" + encodeURIComponent(spPostersVer)) : u;
-          });
-        }
-      } catch (e) {}
-    }
-    function getEffectiveStayMs() {
-      const sd = spConfig.second_desktop || {};
-      const pInt = Math.max(4, Number(sd.poster_interval_sec) || 8);
-      if (sd.auto_full_cycle && resolveSecondDesktopMode() === "posters" && spPosters.length) {
-        return Math.max(10, spPosters.length * pInt) * 1000;
-      }
-      return Math.max(10, Number(sd.stay_duration_sec) || 48) * 1000;
-    }
-    function renderPosterDots(activeIdx) {
-      const dotsEl = document.getElementById("sd-poster-dots");
-      if (!dotsEl) return;
-      if (spPosters.length <= 1) {
-        dotsEl.style.display = "none";
-        return;
-      }
-      dotsEl.style.display = "flex";
-      dotsEl.innerHTML = spPosters.map(function(_, i) {
-        return '<span class="sd-poster-dot' + (i === activeIdx ? " active" : "") + '"></span>';
-      }).join("");
-    }
-    function showPosterSlide(idx) {
-      const bgEl = document.getElementById("sd-poster-bg");
-      const imgA = document.getElementById("sd-poster-img-a");
-      const imgB = document.getElementById("sd-poster-img-b");
-      if (!imgA || !imgB || !spPosters.length) return;
-      const safeIdx = ((idx % spPosters.length) + spPosters.length) % spPosters.length;
-      const rawUrl = spPosters[safeIdx];
-      const url = spPostersVer ? (rawUrl + "?v=" + encodeURIComponent(spPostersVer)) : rawUrl;
-      const nextLayer = spPosterLayer === "a" ? imgB : imgA;
-      const curLayer = spPosterLayer === "a" ? imgA : imgB;
-      nextLayer.onload = function() {
-        nextLayer.classList.add("active");
-        curLayer.classList.remove("active");
-        if (bgEl) bgEl.style.backgroundImage = 'url("' + url + '")';
-      };
-      nextLayer.src = url;
-      if (nextLayer.complete) {
-        nextLayer.classList.add("active");
-        curLayer.classList.remove("active");
-        if (bgEl) bgEl.style.backgroundImage = 'url("' + url + '")';
-      }
-      spPosterLayer = spPosterLayer === "a" ? "b" : "a";
-      spCurrentPosterShown = safeIdx;
-      renderPosterDots(safeIdx);
-    }
-    function startCountdownBar() {
-      const bar = document.getElementById("sd-countdown-bar");
-      const lbl = document.getElementById("sd-countdown-label");
-      if (spCountdownTimer) { clearInterval(spCountdownTimer); spCountdownTimer = null; }
-      if (!bar || !lbl) return;
-      if (spManualSecond) {
-        bar.style.transition = "none";
-        bar.style.transform = "scaleX(1)";
-        lbl.textContent = spPosters.length && resolveSecondDesktopMode() === "posters"
-          ? ("手動預覽模式 · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length + "（點擊下方返回主看板）")
-          : "手動預覽模式（點擊下方返回主看板）";
-        spCountdownTimer = setInterval(function() {
-          if (!spInSecond || !spManualSecond) { clearInterval(spCountdownTimer); spCountdownTimer = null; return; }
-          if (spPosters.length && resolveSecondDesktopMode() === "posters") {
-            lbl.textContent = "手動預覽模式 · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length + "（點擊下方返回主看板）";
-          }
-        }, 1000);
-        return;
-      }
-      const stayMs = getEffectiveStayMs();
-      bar.style.transition = "none";
-      bar.style.transform = "scaleX(1)";
-      void bar.offsetWidth;
-      bar.style.transition = "transform " + (stayMs / 1000).toFixed(2) + "s linear";
-      bar.style.transform = "scaleX(0)";
-      const updateLbl = function() {
-        const elapsed = Date.now() - spStateChangedAt;
-        const remainSec = Math.max(0, Math.ceil((stayMs - elapsed) / 1000));
-        const suffix = (spPosters.length && resolveSecondDesktopMode() === "posters")
-          ? (" · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length)
-          : "";
-        lbl.textContent = remainSec + " 秒後返回開獎看板" + suffix;
-      };
-      updateLbl();
-      spCountdownTimer = setInterval(function() {
-        if (!spInSecond || spManualSecond) { clearInterval(spCountdownTimer); spCountdownTimer = null; return; }
-        updateLbl();
-      }, 1000);
-    }
-    function formatJackpotText(jp) {
-      if (!jp) return "-";
-      const b = Number(String(jp.billions || "0").replace(/\D/g, "")) || 0;
-      const tStr = String(jp.tail || "0").replace(/\D/g, "").padStart(8, "0");
-      const wan = Math.floor(Number(tStr) / 10000);
-      if (b > 0 && wan > 0) return b + " 億 " + wan.toLocaleString("zh-Hant") + " 萬";
-      if (b > 0) return b + " 億元";
-      if (wan > 0) return wan.toLocaleString("zh-Hant") + " 萬元";
-      return "-";
-    }
-    function renderPromoCard() {
-      const tw = getTaipeiNow();
-      const dEl = document.getElementById("sd-date");
-      const cEl = document.getElementById("sd-clock");
-      const tEl = document.getElementById("sd-promo-title");
-      const sEl = document.getElementById("sd-promo-subtitle");
-      const pEl = document.getElementById("sd-jp-power");
-      const lEl = document.getElementById("sd-jp-lotto");
-      const bEl = document.getElementById("sd-games-badges");
-      const sd = spConfig.second_desktop || {};
-      const wk = ["日", "一", "二", "三", "四", "五", "六"][tw.getDay()];
-      if (dEl) dEl.textContent = tw.getFullYear() + "-" + String(tw.getMonth() + 1).padStart(2, "0") + "-" + String(tw.getDate()).padStart(2, "0") + "（週" + wk + "）";
-      if (cEl) cEl.textContent = String(tw.getHours()).padStart(2, "0") + ":" + String(tw.getMinutes()).padStart(2, "0");
-      if (tEl) tEl.textContent = sd.promo_title || "今日頭獎與開獎提醒";
-      if (sEl) sEl.textContent = sd.promo_subtitle || "歡迎至櫃檯選購，祝您中大獎！";
-      const jp = (spLatestLottery && spLatestLottery.jackpots) || {};
-      if (pEl) pEl.textContent = formatJackpotText(jp.power);
-      if (lEl) lEl.textContent = formatJackpotText(jp.lotto);
-      if (bEl) {
-        const day = tw.getDay();
-        const games = [];
-        if (day === 1 || day === 4) games.push("威力彩");
-        if (day === 2 || day === 5) games.push("大樂透");
-        if (day >= 1 && day <= 6) { games.push("今彩539"); games.push("3/4星彩"); }
-        bEl.innerHTML = games.length
-          ? games.map(function(g) { return '<span class="sd-game-pill">今日開獎：' + g + '</span>'; }).join("")
-          : '<span class="sd-game-pill">週日休市</span>';
-      }
-    }
-    function resolveSecondDesktopMode() {
-      const sd = spConfig.second_desktop || {};
-      const mode = String(sd.mode || "auto");
-      const rawUrl = String(sd.iframe_url || "").trim();
-      const validUrl = /^https?:\/\//i.test(rawUrl);
-      if (mode === "iframe" && validUrl) return "iframe";
-      if (mode === "posters" && spPosters.length) return "posters";
-      if (mode === "promo_card") return "promo_card";
-      if (validUrl) return "iframe";
-      if (spPosters.length) return "posters";
-      return "promo_card";
-    }
-    function renderSecondDesktopContent() {
-      const iframeEl = document.getElementById("sd-iframe");
-      const posterWrap = document.getElementById("sd-poster-wrap");
-      const promoEl = document.getElementById("sd-promo");
-      if (!iframeEl || !posterWrap || !promoEl) return;
-      const sd = spConfig.second_desktop || {};
-      const activeMode = resolveSecondDesktopMode();
-      iframeEl.style.display = activeMode === "iframe" ? "block" : "none";
-      posterWrap.style.display = activeMode === "posters" ? "flex" : "none";
-      promoEl.style.display = activeMode === "promo_card" ? "flex" : "none";
-      if (activeMode === "iframe") {
-        const url = String(sd.iframe_url || "").trim();
-        if (spCurrentIframeUrl !== url) {
-          spCurrentIframeUrl = url;
-          iframeEl.src = url;
-        }
-      } else if (activeMode === "posters" && spPosters.length) {
-        const pInt = Math.max(4, Number(sd.poster_interval_sec) || 8) * 1000;
-        const nowMs = Date.now();
-        if (!spLastPosterAt || (nowMs - spLastPosterAt) >= pInt) {
-          spLastPosterAt = nowMs;
-          showPosterSlide(spPosterIdx % spPosters.length);
-          spPosterIdx += 1;
-        }
-      } else {
-        renderPromoCard();
-      }
-    }
-    function setSecondDesktopVisible(show, isManual) {
-      const track = document.getElementById("desktop-track");
-      const btn = document.getElementById("btn-toggle-sd");
-      const ind = document.getElementById("sd-indicator");
-      spInSecond = Boolean(show);
-      spManualSecond = Boolean(show && isManual);
-      spStateChangedAt = Date.now();
-      if (track) track.classList.toggle("show-secondary", spInSecond);
-      if (btn) btn.textContent = spInSecond ? "返回主看板" : "預覽第二桌面";
-      if (ind) {
-        if (spInSecond) {
-          ind.textContent = spManualSecond ? "第二桌面預覽中（點工具列返回）" : "第二桌面宣傳輪播中";
-          ind.classList.add("show");
-        } else {
-          ind.classList.remove("show");
-        }
-      }
-      if (spInSecond) {
-        if (spConfig.second_desktop && spConfig.second_desktop.auto_full_cycle && !spManualSecond) {
-          spPosterIdx = 0;
-          spLastPosterAt = 0;
-        }
-        renderSecondDesktopContent();
-        startCountdownBar();
-      } else if (spCountdownTimer) {
-        clearInterval(spCountdownTimer);
-        spCountdownTimer = null;
-      }
+      if (!window.SharedSecondDesktop) return;
+      if (config) window.SharedSecondDesktop.setConfig(config);
+      if (lottery && typeof lottery === "object") window.SharedSecondDesktop.setData(lottery);
     }
     function toggleSecondDesktopPreview() {
-      setSecondDesktopVisible(!spInSecond, !spInSecond);
-    }
-    function screenProtectTick() {
-      const nowMs = Date.now();
-      applyPixelShift(nowMs);
-      checkDailySilentReload();
-      if (!spLastDimCheckAt || (nowMs - spLastDimCheckAt) >= 30000) {
-        spLastDimCheckAt = nowMs;
-        applyOffPeakDimming();
-      }
-      fetchPostersIfNeeded(nowMs);
-      if (spInSecond) renderSecondDesktopContent();
-      const sd = spConfig.second_desktop || {};
-      if (!sd.enabled || spManualSecond) return;
-      const tw = getTaipeiNow();
-      const nowMin = tw.getHours() * 60 + tw.getMinutes();
-      const inPause = isInTimeWindow(nowMin, sd.pause_start || "20:30", sd.pause_end || "22:10");
-      if (inPause) {
-        if (spInSecond) setSecondDesktopVisible(false, false);
-        return;
-      }
-      const boardMs = Math.max(60, Number(sd.board_duration_sec) || 600) * 1000;
-      const stayMs = getEffectiveStayMs();
-      const elapsed = nowMs - spStateChangedAt;
-      if (!spInSecond && elapsed >= boardMs) {
-        setSecondDesktopVisible(true, false);
-      } else if (spInSecond && elapsed >= stayMs) {
-        setSecondDesktopVisible(false, false);
-      }
+      if (window.SharedSecondDesktop) window.SharedSecondDesktop.togglePreview();
     }
     function initScreenProtection() {
-      fetchPostersIfNeeded(Date.now());
-      screenProtectTick();
-      setInterval(screenProtectTick, 1000);
+      if (window.SharedSecondDesktop) {
+        window.SharedSecondDesktop.init({
+          basePath: "../../",
+          trackId: "desktop-track",
+          containerId: "second-desktop",
+          shiftTargetId: "stage-shift",
+          toggleBtnId: "btn-toggle-sd",
+          indicatorId: "sd-indicator"
+        });
+      }
+      setInterval(checkDailySilentReload, 1000);
     }
 
     // === P1: 頂部焦點帶、三彩種自動輪播、底部雙軌跑馬燈、Stale Data Guard 狀態燈 ===
@@ -3707,6 +3340,7 @@
     </div>
   </div>
 
+  <script src="../../shared/second-desktop.js?v=20261229-1"></script>
   <script>
     let _pinBuffer = "";
     let _pinModalOpen = false;
