@@ -4,8 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>金羊獻瑞・台灣彩券新春開獎看板</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#7f1016" />
+  <meta name="color-scheme" content="light only" />
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     :root {
+      color-scheme: light only !important;
+      forced-color-adjust: none !important;
       --gold-light: #ffe680;
       --gold-mid: #f5b935;
       --gold-dark: #a66f00;
@@ -13,408 +24,741 @@
       --crimson-bright: #c8102e;
       --card-bg: #fffdf5;
       --text-dark: #1a1a1a;
-      --text-muted: #3a2a1a;
-      --ball-size: clamp(40px, 3.8vw, 68px);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      --ball-size: clamp(46px, 4.3vw, 76px);
     }
 
     html, body {
       width: 100%;
       height: 100%;
+      background-color: #6a0000;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
       overflow: hidden;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny4") center center / 100% 100% no-repeat;
-      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 主容器：保留頂部主視覺與底部跑馬燈空間 */
-    .board-container {
+    /* === 雙桌面橫向滑動軌道（100% 保留第二畫面架構） === */
+    .desktop-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 200vw;
+      height: 100vh;
+      transform: translateX(0);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 1.2s ease;
+    }
+    .desktop-track.show-secondary {
+      transform: translateX(-100vw);
+    }
+
+    /* === 主畫面 Viewport：金羊獻瑞・上二下三定稿版 === */
+    .viewport {
       position: relative;
       width: 100vw;
       height: 100vh;
+      flex: 0 0 100vw;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 0 2.6vw 0 2.6vw;
+      overflow: hidden;
+      padding: 0 2.4vw 28px 2.4vw;
+      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny5") center center / 100% 100% no-repeat;
     }
 
-    /* 右上角即時時間與同步狀態 */
-    .status-badge {
-      position: fixed;
-      top: 1.8vh;
-      right: 2.2vw;
-      background: rgba(82, 0, 0, 0.85);
-      border: 2px solid var(--gold-mid);
-      color: var(--gold-light);
-      padding: 0.5vh 1.1vw;
-      border-radius: 999px;
-      font-size: clamp(12px, 1.05vw, 20px);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      z-index: 20;
-    }
-
-    /* 開獎核心區域：上二下三 */
-    .grid-area {
+    .stage-shift {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 2.2vh;
-      margin-bottom: 2.2vh;
+      justify-content: flex-end;
+      transition: transform 2.2s ease-in-out;
     }
 
-    .row-top {
+    /* 右上角即時同步狀態標籤 */
+    .cny-sync-badge {
+      position: fixed;
+      top: 1.6vh;
+      right: 2vw;
+      background: rgba(82, 0, 0, 0.88);
+      border: 2px solid var(--gold-mid);
+      color: var(--gold-light);
+      padding: 0.45vh 1.1vw;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.0vw, 19px);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* 開獎核心區：上二（威力彩、大樂透）下三（3星彩、4星彩、今彩539） */
+    .cny-grid-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2.8vh;
+      margin-bottom: 1.8vh;
+    }
+    .cny-row-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 2.2vw;
+      gap: 2vw;
     }
-
-    .row-bottom {
+    .cny-row-bottom {
       display: grid;
       grid-template-columns: 1fr 1.12fr 1.25fr;
       gap: 1.8vw;
     }
 
-    /* 暖象牙金框卡片 */
-    .lottery-card {
+    /* 卡片：宣紙雲紋底紋 + 雙層立體金框（貼近定稿圖質感） */
+    .cny-card {
       position: relative;
-      background: linear-gradient(180deg, #fffef9 0%, #fff7df 100%);
-      border: 3px solid var(--gold-mid);
       border-radius: 18px;
+      border: 3.5px solid #e6b23c;
       box-shadow:
         0 0 0 2px #8a1010,
-        0 10px 24px rgba(0, 0, 0, 0.42);
-      padding: 2.6vh 1.5vw 1.8vh 1.5vw;
+        0 10px 24px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background-color: #fffcf0;
+      background-image:
+        radial-gradient(circle at 20px 20px, transparent 14px, rgba(212, 175, 55, 0.14) 15px, rgba(212, 175, 55, 0.14) 16px, transparent 17px),
+        radial-gradient(circle at 0px 0px, transparent 14px, rgba(212, 175, 55, 0.10) 15px, rgba(212, 175, 55, 0.10) 16px, transparent 17px),
+        linear-gradient(180deg, #fffef9 0%, #fff4d1 100%);
+      background-size: 40px 40px, 40px 40px, 100% 100%;
+      padding: 2.8vh 0 0 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      min-height: 23.5vh;
+      min-height: 25.5vh;
+      overflow: visible;
     }
 
-    /* 卡片頂部紅金標題條 */
-    .card-header {
+    /* 卡片頂部中式祥雲紅金標題條 */
+    .cny-card-header {
       position: absolute;
-      top: -2.1vh;
+      top: -2.4vh;
       left: 50%;
       transform: translateX(-50%);
       background: linear-gradient(180deg, #d91e18 0%, #8b0000 100%);
-      border: 2.5px solid var(--gold-light);
+      border: 2.5px solid #ffe680;
       color: #fff;
-      padding: 0.45vh 1.5vw;
+      padding: 0.45vh 1.6vw;
       border-radius: 999px;
       display: flex;
       align-items: center;
       gap: 0.7vw;
       white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      z-index: 12;
     }
-
-    .game-name {
-      font-size: clamp(16px, 1.55vw, 30px);
+    .cny-card-header::before,
+    .cny-card-header::after {
+      content: "✦";
+      color: #ffe680;
+      font-size: clamp(10px, 0.9vw, 15px);
+      opacity: 0.9;
+    }
+    .cny-game-name {
+      font-size: clamp(17px, 1.6vw, 31px);
       font-weight: 900;
       color: #ffe87c;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
       letter-spacing: 1px;
     }
-
-    .draw-meta {
-      font-size: clamp(11px, 1.0vw, 19px);
+    .cny-draw-meta {
+      font-size: clamp(12px, 1.05vw, 20px);
       font-weight: 700;
       color: #fff5d6;
     }
 
-    /* 彩球列 */
-    .balls-wrapper {
+    /* 彩球區（放大尺寸貼近定稿圖飽滿度） */
+    .cny-balls-wrap {
       width: 100%;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(8px, 0.9vw, 16px);
-      margin-top: 1.4vh;
-      margin-bottom: 1.2vh;
+      gap: clamp(8px, 0.95vw, 18px);
+      padding: 1.6vh 1.2vw 1.2vh 1.2vw;
     }
-
-    .special-group {
+    .cny-special-group {
       display: flex;
       flex-direction: column;
       align-items: center;
       padding-left: 1vw;
-      border-left: 2px dashed rgba(166, 111, 0, 0.45);
+      border-left: 2px dashed rgba(166, 111, 0, 0.5);
       margin-left: 0.3vw;
     }
-
-    .special-label {
-      font-size: clamp(10px, 0.85vw, 15px);
-      font-weight: 800;
+    .cny-special-label {
+      font-size: clamp(11px, 0.9vw, 16px);
+      font-weight: 900;
       color: var(--crimson-bright);
-      margin-bottom: 0.35vh;
+      margin-bottom: 0.3vh;
     }
-
-    /* 3D 琉璃質感彩球（統一尺寸，避免電視端黑點與閃爍） */
-    .ball {
+    .cny-ball {
       width: var(--ball-size);
       height: var(--ball-size);
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(18px, 1.9vw, 34px);
+      font-size: clamp(22px, 2.25vw, 40px);
       font-weight: 900;
       color: #111111;
-      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fff6d6 45%, #e8c97a 82%, #c5962c 100%);
-      border: 2.5px solid #d4af37;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fff6d6 45%, #e8c97a 80%, #b8871c 100%);
+      border: 3px solid #d4af37;
       box-shadow:
-        inset 0 -4px 8px rgba(138, 92, 0, 0.25),
-        0 4px 8px rgba(0, 0, 0, 0.28);
+        inset 0 -5px 9px rgba(138, 92, 0, 0.28),
+        0 5px 10px rgba(0, 0, 0, 0.28);
       user-select: none;
     }
-
-    .ball.special {
+    .cny-ball.special {
       color: #ffe97d;
       background: radial-gradient(circle at 32% 28%, #ff6b6b 0%, #d91e18 52%, #8b0000 95%);
-      border: 2.5px solid #ffd700;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+      border: 3px solid #ffd700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
 
-    /* 卡片底部資訊條 */
-    .card-footer {
-      background: #ffefc2;
-      border: 1.5px solid #d4af37;
-      border-radius: 999px;
-      padding: 0.35vh 1.4vw;
-      font-size: clamp(12px, 1.05vw, 20px);
-      font-weight: 800;
+    /* 卡片底部滿版燙金緞帶（貼近定稿圖，消除小膠囊空洞感） */
+    .cny-card-footer {
+      width: 100%;
+      padding: 0.85vh 1.2vw;
+      background: linear-gradient(180deg, #f7d982 0%, #e1ae3d 100%);
+      border-top: 2px solid #c99220;
+      border-radius: 0 0 14px 14px;
+      text-align: center;
+      font-size: clamp(14px, 1.25vw, 23px);
+      font-weight: 900;
       color: #3a1a00;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
       white-space: nowrap;
     }
-
-    .card-footer .highlight {
-      color: var(--crimson-bright);
+    .cny-card-footer .highlight {
+      color: #a80a1c;
+      font-size: 1.12em;
       font-weight: 900;
     }
 
-    /* 底部賀歲跑馬燈（留足安全內距防裁切） */
-    .marquee-bar {
+    /* === 第二桌面（完整保留 index_3.html） === */
+    .second-desktop {
+      position: relative;
       width: 100vw;
-      margin-left: -2.6vw;
-      height: 7.2vh;
-      background: linear-gradient(180deg, #8b0000 0%, #580000 100%);
-      border-top: 3px solid var(--gold-mid);
+      height: 100vh;
+      flex: 0 0 100vw;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #0f4c81 0%, #092540 55%, #051324 100%);
+      color: #f8fafc;
       display: flex;
       align-items: center;
+      justify-content: center;
+    }
+    .sd-iframe { width: 100%; height: 100%; border: 0; background: #0b192c; display: none; }
+    .sd-poster-wrap { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #071324; overflow: hidden; }
+    .sd-poster-bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.42) saturate(1.15); transform: scale(1.08); pointer-events: none; }
+    .sd-poster-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: clamp(72px, 8.2vh, 88px) 16px 76px 16px; opacity: 0; transition: opacity 0.65s ease; pointer-events: none; }
+    .sd-poster-img.active { opacity: 1; }
+    .sd-poster-dots { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.52); pointer-events: none; }
+    .sd-poster-dot { width: 24px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.35); }
+    .sd-poster-dot.active { width: 38px; background: linear-gradient(90deg, #f5cf73 0%, #fde047 100%); }
+    .sd-countdown-wrap { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 30; display: flex; flex-direction: column; pointer-events: none; }
+    .sd-countdown-pill { align-self: center; margin-bottom: 6px; padding: 4px 16px; border-radius: 999px; background: rgba(22, 6, 10, 0.68); border: 1px solid rgba(245, 207, 115, 0.48); color: #fff6d2; font-size: 14px; font-weight: 700; }
+    .sd-countdown-track { width: 100%; height: 6px; background: rgba(15, 23, 42, 0.48); overflow: hidden; }
+    .sd-countdown-bar { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(1); background: linear-gradient(90deg, #c88e24 0%, #f5cf73 60%, #fef08a 100%); }
+    .sd-promo { width: min(1440px, 92vw); padding: 56px 64px; border-radius: 36px; background: linear-gradient(145deg, rgba(16, 72, 122, 0.92) 0%, rgba(10, 39, 72, 0.95) 100%); border: 2px solid rgba(125, 211, 252, 0.45); display: none; flex-direction: column; gap: 28px; }
+    .sd-promo-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .sd-clock { font-size: clamp(28px, 3vw, 44px); font-weight: 800; color: #7dd3fc; }
+    .sd-date { font-size: clamp(20px, 2vw, 28px); color: #e2e8f0; font-weight: 700; }
+    .sd-promo-title { font-size: clamp(36px, 4.2vw, 62px); font-weight: 900; color: #fef08a; }
+    .sd-jp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .sd-jp-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(186, 230, 253, 0.35); border-radius: 24px; padding: 28px 32px; }
+    .sd-jp-label { font-size: clamp(20px, 1.8vw, 26px); color: #bae6fd; font-weight: 700; margin-bottom: 10px; }
+    .sd-jp-amount { font-size: clamp(36px, 3.6vw, 56px); font-weight: 900; color: #ffffff; }
+    .sd-promo-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: clamp(18px, 1.8vw, 26px); color: #e0f2fe; font-weight: 700; }
+    .sd-games-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .sd-game-pill { padding: 8px 18px; border-radius: 999px; background: rgba(250, 204, 21, 0.2); border: 1px solid rgba(250, 204, 21, 0.6); color: #fef08a; font-size: clamp(16px, 1.5vw, 22px); font-weight: 800; }
+    .sd-indicator { position: fixed; top: 16px; right: 20px; z-index: 120; padding: 6px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.45); color: #e2e8f0; font-size: 13px; font-weight: 700; display: none; pointer-events: none; }
+    .sd-indicator.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* 第二畫面專屬放大輪播條 */
+    .top-hud-bar { position: absolute; top: clamp(10px, 1.4vh, 18px); left: 50%; transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: clamp(12px, 1.2vw, 20px); height: clamp(50px, 5.8vh, 66px); padding: 0 clamp(16px, 1.6vw, 26px); border-radius: 999px; background: rgba(34, 3, 6, 0.88); border: 2px solid rgba(245, 207, 115, 0.58); max-width: 96vw; white-space: nowrap; }
+    .carousel-widget { display: inline-flex; align-items: center; gap: 10px; color: #fff6d2; }
+    .carousel-widget.hidden { display: none; }
+    .carousel-tabs { display: flex; align-items: center; gap: 4px; }
+    .carousel-tab { border: 1.5px solid rgba(245, 207, 115, 0.38); background: rgba(255, 255, 255, 0.08); color: #fde68a; border-radius: 999px; padding: 4px 12px; font-size: clamp(13px, 1.5vh, 17px); font-weight: 800; cursor: pointer; }
+    .carousel-tab.active { background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%); color: #3f0909; border-color: #fde047; }
+    .carousel-body { display: flex; align-items: center; gap: 8px; transition: opacity 0.45s ease; }
+    .carousel-body.fading { opacity: 0; }
+    .carousel-meta { font-size: clamp(14px, 1.7vh, 19px); color: #fde68a; font-weight: 700; white-space: nowrap; }
+    .carousel-balls { display: flex; align-items: center; gap: clamp(5px, 0.45vw, 8px); }
+    .c-ball { width: clamp(30px, 3.6vh, 42px); height: clamp(30px, 3.6vh, 42px); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: clamp(15px, 1.85vh, 21px); font-weight: 900; color: #fff; }
+    .c-ball.lotto { background: radial-gradient(circle at 35% 28%, #69b0f8, #114084); }
+    .c-ball.power { background: radial-gradient(circle at 35% 28%, #76d86f, #136423); }
+    .c-ball.star3 { background: radial-gradient(circle at 35% 28%, #f2746a, #8b0d0d); }
+    .c-ball.star4 { background: radial-gradient(circle at 35% 28%, #ff9ae6, #9c166f); }
+    .c-ball.daily539 { background: radial-gradient(circle at 35% 28%, #ffb868, #c44d07); }
+    .c-ball.special { border: 1.5px solid #fde047; background: radial-gradient(circle at 35% 28%, #f2746a, #8b0d0d); }
+
+    /* === 底部單排跑馬燈 & 右下角狀態燈 === */
+    .dual-marquee {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      padding-right: 220px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      background: rgba(54, 6, 9, 0.94);
+      border-top: 1px solid rgba(253, 224, 71, 0.6);
+      pointer-events: none;
       overflow: hidden;
-      padding: 0.5vh 0;
     }
+    .dm-track { width: 100%; height: 28px; line-height: 28px; white-space: nowrap; overflow: hidden; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #fef08a; }
+    .dm-scroll { display: inline-block; padding-left: 100%; animation: dmScroll 34s linear infinite; }
+    @keyframes dmScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-    .marquee-track {
-      display: inline-block;
-      white-space: nowrap;
-      padding-left: 100%;
-      animation: marquee-scroll 26s linear infinite;
-      font-size: clamp(16px, 1.4vw, 26px);
-      font-weight: 800;
-      color: #ffe97d;
-      letter-spacing: 1px;
-    }
+    .bottom-right-pills { position: fixed; right: 10px; bottom: 3px; z-index: 150; display: inline-flex; align-items: center; gap: 6px; }
+    .theme-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; border: 1px solid #fde047; background: linear-gradient(180deg, rgba(146, 18, 24, 0.96) 0%, rgba(92, 8, 12, 0.98) 100%); color: #fff6d2; font-size: 11px; font-weight: 800; }
+    .guard-lamp { height: 22px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 999px; background: rgba(56, 6, 10, 0.96); border: 1px solid rgba(253, 224, 71, 0.6); color: #fef3c7; font-size: 11px; font-weight: 800; }
+    .guard-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+    .guard-lamp.ok .guard-dot { background: #22c55e; }
+    .guard-lamp.stale_cache .guard-dot { background: #f59e0b; }
+    .guard-lamp.fallback .guard-dot { background: #ef4444; }
 
-    @keyframes marquee-scroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    /* === 底部工具列（完整保留：預覽第二桌面、隱藏輪播、後台管理、立即同步、全螢幕） === */
+    .toolbar-zone {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      z-index: 160;
     }
+    .toolbar {
+      background: rgba(52, 4, 6, 0.92);
+      border: 1px solid rgba(245, 207, 115, 0.78);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fef08a;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toolbar-zone:hover .toolbar,
+    .toolbar:focus-within { opacity: 1; transform: translateY(0); }
+    .btn { background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%); color: #4a0205; border: none; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn.secondary { background: rgba(255, 255, 255, 0.14); color: #fef08a; border: 1px solid rgba(245, 207, 115, 0.45); }
+    .status-pill { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fde047; font-size: 12px; white-space: nowrap; }
+    .status-pill.stale { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.65); }
+
+    /* PIN Modal */
+    .pin-modal-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pin-modal-backdrop.open { display: flex; }
+    .pin-modal-card { width: 100%; max-width: 340px; background: #1e293b; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; padding: 22px 20px 18px; text-align: center; }
+    .pin-modal-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .pin-modal-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
+    .pin-dots { min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; padding: 6px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.65); }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; background: #f59e0b; }
+    .pin-dot-placeholder { font-size: 12px; color: #94a3b8; }
+    .pin-error { min-height: 20px; font-size: 12.5px; color: #fca5a5; margin-bottom: 10px; }
+    .pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pin-key { height: 50px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #334155; color: #f8fafc; font-size: 20px; font-weight: 600; cursor: pointer; }
+    .pin-key.fn { font-size: 14px; background: #1e293b; color: #cbd5e1; }
+    .pin-modal-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .pin-modal-actions button { height: 42px; border-radius: 10px; border: none; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .pin-btn-cancel { background: #334155; color: #e2e8f0; }
+    .pin-btn-submit { background: #f59e0b; color: #0f172a; }
   </style>
 </head>
 <body>
-  <div id="syncStatus" class="status-badge">資料同步中...</div>
+  <div id="cny-sync-badge" class="cny-sync-badge">資料同步中...</div>
 
-  <main class="board-container">
-    <section class="grid-area">
-      <!-- 上排二張：威力彩（左）、大樂透（右） -->
-      <div class="row-top">
-        <!-- 威力彩 -->
-        <article class="lottery-card">
-          <div class="card-header">
-            <span class="game-name">威力彩</span>
-            <span class="draw-meta" id="super-meta">第 -- 期 | 開獎日 --/--</span>
-          </div>
-          <div class="balls-wrapper">
-            <div id="super-zone1" style="display:flex; gap:clamp(8px, 0.9vw, 16px);"></div>
-            <div class="special-group">
-              <span class="special-label">第二區</span>
-              <span class="ball special" id="super-zone2">--</span>
-            </div>
-          </div>
-          <div class="card-footer">本期頭獎預估：<span class="highlight" id="super-jackpot">更新中</span></div>
-        </article>
+  <div class="desktop-track" id="desktop-track">
+    <!-- 主畫面：金羊獻瑞・新春開獎（上二下三定稿版） -->
+    <main class="viewport">
+      <div class="stage-shift" id="stage-shift">
+        <section class="cny-grid-area">
+          <!-- 上排二張：威力彩（左）、大樂透（右） -->
+          <div class="cny-row-top">
+            <article class="cny-card">
+              <div class="cny-card-header">
+                <span class="cny-game-name">威力彩</span>
+                <span class="cny-draw-meta" id="super-meta">第 -- 期 | 開獎日 --/--</span>
+              </div>
+              <div class="cny-balls-wrap">
+                <div id="super-zone1" style="display:flex; gap:clamp(8px, 0.95vw, 18px);"></div>
+                <div class="cny-special-group">
+                  <span class="cny-special-label">第二區</span>
+                  <span class="cny-ball special" id="super-zone2">--</span>
+                </div>
+              </div>
+              <div class="cny-card-footer">本期頭獎預估：<span class="highlight" id="super-jackpot">更新中</span></div>
+            </article>
 
-        <!-- 大樂透 -->
-        <article class="lottery-card">
-          <div class="card-header">
-            <span class="game-name">大樂透</span>
-            <span class="draw-meta" id="lotto-meta">第 -- 期 | 開獎日 --/--</span>
+            <article class="cny-card">
+              <div class="cny-card-header">
+                <span class="cny-game-name">大樂透</span>
+                <span class="cny-draw-meta" id="lotto-meta">第 -- 期 | 開獎日 --/--</span>
+              </div>
+              <div class="cny-balls-wrap">
+                <div id="lotto-nums" style="display:flex; gap:clamp(8px, 0.95vw, 18px);"></div>
+                <div class="cny-special-group">
+                  <span class="cny-special-label">特別號</span>
+                  <span class="cny-ball special" id="lotto-special">--</span>
+                </div>
+              </div>
+              <div class="cny-card-footer">本期頭獎預估：<span class="highlight" id="lotto-jackpot">更新中</span></div>
+            </article>
           </div>
-          <div class="balls-wrapper">
-            <div id="lotto-nums" style="display:flex; gap:clamp(8px, 0.9vw, 16px);"></div>
-            <div class="special-group">
-              <span class="special-label">特別號</span>
-              <span class="ball special" id="lotto-special">--</span>
-            </div>
+
+          <!-- 下排三張：3星彩、4星彩、今彩539 -->
+          <div class="cny-row-bottom">
+            <article class="cny-card">
+              <div class="cny-card-header">
+                <span class="cny-game-name">3星彩</span>
+                <span class="cny-draw-meta" id="star3-meta">第 -- 期 | --/--</span>
+              </div>
+              <div class="cny-balls-wrap" id="star3-nums"></div>
+              <div class="cny-card-footer">單選・組彩・對彩</div>
+            </article>
+
+            <article class="cny-card">
+              <div class="cny-card-header">
+                <span class="cny-game-name">4星彩</span>
+                <span class="cny-draw-meta" id="star4-meta">第 -- 期 | --/--</span>
+              </div>
+              <div class="cny-balls-wrap" id="star4-nums"></div>
+              <div class="cny-card-footer">單選・組彩</div>
+            </article>
+
+            <article class="cny-card">
+              <div class="cny-card-header">
+                <span class="cny-game-name">今彩539</span>
+                <span class="cny-draw-meta" id="daily-meta">第 -- 期 | --/--</span>
+              </div>
+              <div class="cny-balls-wrap" id="daily-nums"></div>
+              <div class="cny-card-footer">頭獎：<span class="highlight">NT$ 800 萬元</span></div>
+            </article>
           </div>
-          <div class="card-footer">本期頭獎預估：<span class="highlight" id="lotto-jackpot">更新中</span></div>
-        </article>
+        </section>
       </div>
+    </main>
 
-      <!-- 下排三張：3星彩、4星彩、今彩539 -->
-      <div class="row-bottom">
-        <!-- 3星彩 -->
-        <article class="lottery-card">
-          <div class="card-header">
-            <span class="game-name">3星彩</span>
-            <span class="draw-meta" id="star3-meta">第 -- 期 | --/--</span>
+    <!-- 第二畫面（完整保留原功能） -->
+    <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播">
+      <iframe class="sd-iframe" id="sd-iframe" title="第二桌面自訂網頁" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+      <div class="sd-poster-wrap" id="sd-poster-wrap">
+        <div class="sd-poster-bg" id="sd-poster-bg" aria-hidden="true"></div>
+        <img class="sd-poster-img" id="sd-poster-img-a" alt="宣傳海報" />
+        <img class="sd-poster-img" id="sd-poster-img-b" alt="宣傳海報" />
+        <div class="sd-poster-dots" id="sd-poster-dots" aria-hidden="true"></div>
+      </div>
+      <div class="sd-promo" id="sd-promo">
+        <div class="sd-promo-top">
+          <div>
+            <div class="sd-date" id="sd-date">-</div>
+            <div class="sd-promo-title" id="sd-promo-title">今日頭獎與開獎提醒</div>
           </div>
-          <div class="balls-wrapper" id="star3-nums"></div>
-          <div class="card-footer">單選・組彩・對彩</div>
-        </article>
-
-        <!-- 4星彩 -->
-        <article class="lottery-card">
-          <div class="card-header">
-            <span class="game-name">4星彩</span>
-            <span class="draw-meta" id="star4-meta">第 -- 期 | --/--</span>
+          <div class="sd-clock" id="sd-clock">--:--</div>
+        </div>
+        <div class="sd-jp-grid">
+          <div class="sd-jp-card">
+            <div class="sd-jp-label">威力彩 頭獎預估</div>
+            <div class="sd-jp-amount" id="sd-jp-power">-</div>
           </div>
-          <div class="balls-wrapper" id="star4-nums"></div>
-          <div class="card-footer">單選・組彩</div>
-        </article>
-
-        <!-- 今彩539 -->
-        <article class="lottery-card">
-          <div class="card-header">
-            <span class="game-name">今彩539</span>
-            <span class="draw-meta" id="daily-meta">第 -- 期 | --/--</span>
+          <div class="sd-jp-card">
+            <div class="sd-jp-label">大樂透 頭獎預估</div>
+            <div class="sd-jp-amount" id="sd-jp-lotto">-</div>
           </div>
-          <div class="balls-wrapper" id="daily-nums"></div>
-          <div class="card-footer">頭獎：<span class="highlight">NT$ 800 萬元</span></div>
-        </article>
+        </div>
+        <div class="sd-promo-footer">
+          <span id="sd-promo-subtitle">歡迎至櫃檯選購，祝您中大獎！</span>
+          <div class="sd-games-badges" id="sd-games-badges"></div>
+        </div>
+      </div>
+      <div class="top-hud-bar" id="top-hud-bar">
+        <div class="carousel-widget" id="carousel-widget" aria-label="最新一期開獎輪播">
+          <div class="carousel-tabs" id="carousel-tabs">
+            <button type="button" class="carousel-tab active" data-game="lotto">大樂透</button>
+            <button type="button" class="carousel-tab" data-game="power">威力彩</button>
+            <button type="button" class="carousel-tab" data-game="star3">3星彩</button>
+            <button type="button" class="carousel-tab" data-game="star4">4星彩</button>
+            <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
+          </div>
+          <div class="carousel-body" id="carousel-body">
+            <span class="carousel-meta" id="carousel-meta">載入中...</span>
+            <div class="carousel-balls" id="carousel-balls"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sd-countdown-wrap" id="sd-countdown-wrap">
+        <div class="sd-countdown-pill" id="sd-countdown-label">準備返回開獎看板...</div>
+        <div class="sd-countdown-track"><div class="sd-countdown-bar" id="sd-countdown-bar"></div></div>
       </div>
     </section>
+  </div>
+  <div class="sd-indicator" id="sd-indicator"></div>
 
-    <!-- 底部賀歲跑馬燈 -->
-    <footer class="marquee-bar">
-      <div class="marquee-track">
-        ★ 金羊獻瑞迎新春，財源廣進好運來 ★ 台灣彩券祝您新春行大運，闔家平安發大財 ★ 3星彩、4星彩每日開獎，恭喜中獎！ ★
+  <!-- 底部單排跑馬燈 -->
+  <div class="dual-marquee" id="dual-marquee">
+    <div class="dm-track"><span class="dm-scroll" id="dm-single-text">★ 金羊獻瑞迎新春，財源廣進好運來 ★ 台灣彩券祝您新春行大運，闔家平安發大財 ★ 3星彩、4星彩每日開獎，恭喜中獎！ ★　◆　未滿18歲不得購買或兌領彩券｜敬請量力而為</span></div>
+  </div>
+
+  <!-- 右下角膠囊群組（主題徽章 + 狀態燈） -->
+  <div class="bottom-right-pills">
+    <div class="theme-badge" id="theme-badge">金羊獻瑞 · 新春開獎</div>
+    <div class="guard-lamp ok" id="guard-lamp" title="資料來源狀態正常">
+      <span class="guard-dot" id="guard-dot"></span>
+      <span id="guard-text">正常</span>
+    </div>
+  </div>
+
+  <!-- 底部懸浮工具列（滑鼠移至底部浮現，完整保留所有原本功能按鈕） -->
+  <div class="toolbar-zone">
+    <div class="toolbar">
+      <span id="status-pill" class="status-pill">載入中...</span>
+      <button type="button" class="btn" onclick="openAdminWithPin()">後台管理</button>
+      <button type="button" class="btn secondary" onclick="refreshAll()">立即同步</button>
+      <button type="button" class="btn secondary" id="btn-toggle-sd" onclick="toggleSecondDesktopPreview()">預覽第二桌面</button>
+      <button type="button" class="btn secondary" id="btn-toggle-carousel" onclick="toggleCarouselVisibility()">隱藏輪播</button>
+      <button type="button" class="btn secondary" onclick="toggleFullscreen()">全螢幕</button>
+    </div>
+  </div>
+
+  <!-- PIN 驗證 Modal -->
+  <div class="pin-modal-backdrop" id="pin-modal" role="dialog" aria-modal="true">
+    <div class="pin-modal-card" id="pin-modal-card">
+      <div class="pin-modal-title">管理後台驗證</div>
+      <div class="pin-modal-sub">請輸入 PIN 碼以開啟後台設定</div>
+      <div class="pin-dots" id="pin-dots"><span class="pin-dot-placeholder">尚未輸入</span></div>
+      <div class="pin-error" id="pin-error"></div>
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pinKeyPress('1')">1</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('2')">2</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('3')">3</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('4')">4</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('5')">5</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('6')">6</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('7')">7</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('8')">8</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('9')">9</button>
+        <button type="button" class="pin-key fn" onclick="pinClear()">清除</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('0')">0</button>
+        <button type="button" class="pin-key fn" onclick="pinBackspace()">⌫</button>
       </div>
-    </footer>
-  </main>
+      <div class="pin-modal-actions">
+        <button type="button" class="pin-btn-cancel" onclick="closePinModal()">取消</button>
+        <button type="button" class="pin-btn-submit" id="pin-submit-btn" onclick="submitPinModal()">進入後台</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // 將 "2026-12-24" 轉為 "12/24"
+    const CACHE_KEY = "lottery_board_cache_v3";
+    const STALE_MS = 24 * 60 * 60 * 1000;
+    let spLatestLottery = {};
+    let spInSecond = false;
+    let spManualSecond = false;
+    let spStateChangedAt = Date.now();
+    let p1CarouselGames = ["lotto", "power", "star3", "star4", "daily539"];
+    let p1CarouselIdx = 0;
+    let p1CarouselHiddenByUser = false;
+    let _pinBuffer = "";
+
     function formatDate(isoDate) {
       if (!isoDate) return "--/--";
-      const parts = isoDate.split("-");
-      if (parts.length === 3) return `${parts[1]}/${parts[2]}`;
-      return isoDate;
+      const parts = String(isoDate).split("-");
+      return parts.length === 3 ? `${parts[1]}/${parts[2]}` : isoDate;
     }
 
-    // 將 "2026-12-26T23:59:12.480523+08:00" 整理成 "2026-12-26 23:59:12"
     function formatTimestamp(ts) {
       if (!ts) return new Date().toISOString().replace("T", " ").slice(0, 19);
-      return ts.replace("T", " ").slice(0, 19);
+      return String(ts).replace("T", " ").slice(0, 19);
     }
 
-    // 格式化頭獎金額（例如 211146025 -> "NT$ 2.11 億" 或 "NT$ 1 億"）
     function formatJackpot(data, key) {
       const alertInfo = data.jackpot_alerts && data.jackpot_alerts[key];
       let amount = alertInfo && alertInfo.display_amount ? Number(alertInfo.display_amount) : 0;
-
       if (!amount && data.jackpots && data.jackpots[key]) {
         const j = data.jackpots[key];
         amount = Number(`${j.billions || "0"}${j.tail || "00000000"}`);
       }
       if (!amount) return "待公布";
-
       if (amount >= 100000000) {
         const e = amount / 100000000;
         return `NT$ ${Number.isInteger(e) ? e : e.toFixed(2).replace(/\.?0+$/, "")} 億`;
       }
-      if (amount >= 10000) {
-        return `NT$ ${Math.floor(amount / 10000).toLocaleString()} 萬元`;
-      }
+      if (amount >= 10000) return `NT$ ${Math.floor(amount / 10000).toLocaleString()} 萬元`;
       return `NT$ ${amount.toLocaleString()}`;
     }
 
     function renderBalls(containerId, list) {
       const el = document.getElementById(containerId);
       if (!el || !Array.isArray(list)) return;
-      el.innerHTML = list.map(n => `<span class="ball">${n}</span>`).join("");
+      el.innerHTML = list.map(n => `<span class="cny-ball">${n}</span>`).join("");
     }
 
-    function applyData(data) {
-      const draws = data.draws || data;
+    function renderCarouselSlide(gameKey) {
+      const body = document.getElementById("carousel-body");
+      const metaEl = document.getElementById("carousel-meta");
+      const ballsEl = document.getElementById("carousel-balls");
+      if (!body || !metaEl || !ballsEl) return;
+      document.querySelectorAll("#carousel-tabs .carousel-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-game") === gameKey);
+      });
+      const draws = (spLatestLottery && spLatestLottery.draws) || {};
+      const rec = draws[gameKey] || {};
+      const labels = { lotto: "大樂透", power: "威力彩", star3: "3星彩", star4: "4星彩", daily539: "今彩539" };
+      metaEl.textContent = `${labels[gameKey] || gameKey} · ${rec.period ? "第" + rec.period + "期" : "尚無期別"}`;
+      const nums = Array.isArray(rec.numbers) ? rec.numbers : [];
+      let html = nums.map(n => `<span class="c-ball ${gameKey}">${n}</span>`).join("");
+      if (gameKey !== "daily539" && gameKey !== "star3" && gameKey !== "star4" && rec.special) {
+        html += `<span class="c-ball special">${rec.special}</span>`;
+      }
+      ballsEl.innerHTML = html;
+    }
 
-      // 威力彩 (draws.power)
-      const s = draws.power || data.super_lotto;
+    function applyData(data, label) {
+      spLatestLottery = data || {};
+      const draws = spLatestLottery.draws || spLatestLottery;
+
+      const s = draws.power;
       if (s) {
         document.getElementById("super-meta").textContent = `第 ${s.period} 期 | 開獎日 ${formatDate(s.date)}`;
         renderBalls("super-zone1", s.numbers_sort || s.numbers);
         document.getElementById("super-zone2").textContent = s.special ?? "--";
         document.getElementById("super-jackpot").textContent = formatJackpot(data, "power");
       }
-
-      // 大樂透 (draws.lotto)
-      const l = draws.lotto || data.lotto_649;
+      const l = draws.lotto;
       if (l) {
         document.getElementById("lotto-meta").textContent = `第 ${l.period} 期 | 開獎日 ${formatDate(l.date)}`;
         renderBalls("lotto-nums", l.numbers_sort || l.numbers);
         document.getElementById("lotto-special").textContent = l.special ?? "--";
         document.getElementById("lotto-jackpot").textContent = formatJackpot(data, "lotto");
       }
-
-      // 3星彩 (draws.star3)
-      const s3 = draws.star3 || data.star_3;
+      const s3 = draws.star3;
       if (s3) {
         document.getElementById("star3-meta").textContent = `第 ${s3.period} 期 | ${formatDate(s3.date)}`;
         renderBalls("star3-nums", s3.numbers);
       }
-
-      // 4星彩 (draws.star4)
-      const s4 = draws.star4 || data.star_4;
+      const s4 = draws.star4;
       if (s4) {
         document.getElementById("star4-meta").textContent = `第 ${s4.period} 期 | ${formatDate(s4.date)}`;
         renderBalls("star4-nums", s4.numbers);
       }
-
-      // 今彩539 (draws.daily539)
-      const d = draws.daily539 || data.daily_539;
+      const d = draws.daily539;
       if (d) {
         document.getElementById("daily-meta").textContent = `第 ${d.period} 期 | ${formatDate(d.date)}`;
         renderBalls("daily-nums", d.numbers_sort || d.numbers);
       }
 
-      document.getElementById("syncStatus").textContent = `已同步：${formatTimestamp(data.updated_at)}`;
+      const ts = formatTimestamp(data.updated_at);
+      document.getElementById("cny-sync-badge").textContent = `已同步：${ts}`;
+      document.getElementById("status-pill").textContent = `${label || "官方同步正常"} · ${ts}`;
+
+      // 第二畫面促銷卡金額
+      document.getElementById("sd-jp-power").textContent = formatJackpot(data, "power");
+      document.getElementById("sd-jp-lotto").textContent = formatJackpot(data, "lotto");
+      renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "lotto");
+
+      // Stale Guard 燈號
+      const meta = data.meta || {};
+      const st = String(meta.source_status || "ok").toLowerCase();
+      const lamp = document.getElementById("guard-lamp");
+      const txt = document.getElementById("guard-text");
+      if (st === "fallback") { lamp.className = "guard-lamp fallback"; txt.textContent = "攔截假資料"; }
+      else if (st === "stale_cache") { lamp.className = "guard-lamp stale_cache"; txt.textContent = "快取備援"; }
+      else { lamp.className = "guard-lamp ok"; txt.textContent = "正常"; }
     }
 
-    async function fetchLotteryData() {
+    async function refreshAll() {
       try {
         const res = await fetch(`./lottery.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        applyData(json);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ lottery: json })); } catch (e) {}
+        applyData(json, "官方同步正常");
       } catch (err) {
-        console.warn("讀取 lottery.json 失敗：", err);
-        document.getElementById("syncStatus").textContent = `資料讀取失敗 (${new Date().toTimeString().slice(0, 8)})`;
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached && cached.lottery) applyData(cached.lottery, "離線快取備援");
+        } catch (e) {}
       }
     }
 
-    // 初始載入並每 60 秒自動刷新
-    fetchLotteryData();
-    setInterval(fetchLotteryData, 60000);
+    function toggleSecondDesktopPreview() {
+      spInSecond = !spInSecond;
+      spManualSecond = spInSecond;
+      document.getElementById("desktop-track").classList.toggle("show-secondary", spInSecond);
+      document.getElementById("btn-toggle-sd").textContent = spInSecond ? "返回主看板" : "預覽第二桌面";
+      const ind = document.getElementById("sd-indicator");
+      if (spInSecond) { ind.textContent = "第二桌面預覽中（點工具列返回）"; ind.classList.add("show"); }
+      else { ind.classList.remove("show"); }
+    }
+
+    function toggleCarouselVisibility() {
+      p1CarouselHiddenByUser = !p1CarouselHiddenByUser;
+      document.getElementById("carousel-widget").classList.toggle("hidden", p1CarouselHiddenByUser);
+      document.getElementById("btn-toggle-carousel").textContent = p1CarouselHiddenByUser ? "顯示輪播" : "隱藏輪播";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    // PIN Modal 函式
+    function renderPinDots() {
+      const box = document.getElementById("pin-dots");
+      box.innerHTML = _pinBuffer.length ? Array(_pinBuffer.length).fill('<span class="pin-dot"></span>').join("") : '<span class="pin-dot-placeholder">尚未輸入</span>';
+    }
+    function openAdminWithPin() {
+      _pinBuffer = ""; renderPinDots(); document.getElementById("pin-error").textContent = "";
+      document.getElementById("pin-modal").classList.add("open");
+    }
+    function closePinModal() { document.getElementById("pin-modal").classList.remove("open"); }
+    function pinKeyPress(d) { if (_pinBuffer.length < 12) { _pinBuffer += d; renderPinDots(); } }
+    function pinBackspace() { _pinBuffer = _pinBuffer.slice(0, -1); renderPinDots(); }
+    function pinClear() { _pinBuffer = ""; renderPinDots(); }
+    async function submitPinModal() {
+      try {
+        const res = await fetch("/api/auth/verify_pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: _pinBuffer }) });
+        const out = await res.json();
+        if (res.ok && out.ok) { closePinModal(); window.location.href = "/admin.html"; }
+        else { _pinBuffer = ""; renderPinDots(); document.getElementById("pin-error").textContent = out.error || "PIN 碼錯誤"; }
+      } catch (e) { document.getElementById("pin-error").textContent = "驗證連線失敗"; }
+    }
+
+    document.getElementById("carousel-tabs").addEventListener("click", function(e) {
+      const btn = e.target.closest(".carousel-tab");
+      if (!btn) return;
+      const g = btn.getAttribute("data-game");
+      p1CarouselIdx = Math.max(0, p1CarouselGames.indexOf(g));
+      renderCarouselSlide(g);
+    });
+
+    setInterval(() => {
+      if (!p1CarouselHiddenByUser) {
+        p1CarouselIdx = (p1CarouselIdx + 1) % p1CarouselGames.length;
+        renderCarouselSlide(p1CarouselGames[p1CarouselIdx]);
+      }
+    }, 8000);
+
+    refreshAll();
+    setInterval(refreshAll, 30000);
   </script>
 </body>
 </html>
