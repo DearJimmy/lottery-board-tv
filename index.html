@@ -28,7 +28,7 @@
       height: 100%;
       overflow: hidden;
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny3") center center / cover no-repeat;
+      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny4") center center / 100% 100% no-repeat;
       color: var(--text-dark);
       -webkit-font-smoothing: antialiased;
     }
@@ -314,15 +314,40 @@
   </main>
 
   <script>
-    // 預設顯示資料（若 lottery.json 尚未同步完成時使用）
-    const FALLBACK_DATA = {
-      updated_at: "2026-02-18 20:30:00",
-      super_lotto: { period: "115000014", date: "02/19", numbers: ["05","12","19","26","30","35"], special: "02", jackpot: "NT$ 3.8 億" },
-      lotto_649:   { period: "115000018", date: "02/17", numbers: ["03","08","15","24","31","42"], special: "07", jackpot: "NT$ 2.5 億" },
-      star_3:      { period: "115000042", date: "02/18", numbers: ["5","8","2"] },
-      star_4:      { period: "115000042", date: "02/18", numbers: ["1","6","8","9"] },
-      daily_539:   { period: "115000042", date: "02/18", numbers: ["06","11","20","29","38"] }
-    };
+    // 將 "2026-12-24" 轉為 "12/24"
+    function formatDate(isoDate) {
+      if (!isoDate) return "--/--";
+      const parts = isoDate.split("-");
+      if (parts.length === 3) return `${parts[1]}/${parts[2]}`;
+      return isoDate;
+    }
+
+    // 將 "2026-12-26T23:59:12.480523+08:00" 整理成 "2026-12-26 23:59:12"
+    function formatTimestamp(ts) {
+      if (!ts) return new Date().toISOString().replace("T", " ").slice(0, 19);
+      return ts.replace("T", " ").slice(0, 19);
+    }
+
+    // 格式化頭獎金額（例如 211146025 -> "NT$ 2.11 億" 或 "NT$ 1 億"）
+    function formatJackpot(data, key) {
+      const alertInfo = data.jackpot_alerts && data.jackpot_alerts[key];
+      let amount = alertInfo && alertInfo.display_amount ? Number(alertInfo.display_amount) : 0;
+
+      if (!amount && data.jackpots && data.jackpots[key]) {
+        const j = data.jackpots[key];
+        amount = Number(`${j.billions || "0"}${j.tail || "00000000"}`);
+      }
+      if (!amount) return "待公布";
+
+      if (amount >= 100000000) {
+        const e = amount / 100000000;
+        return `NT$ ${Number.isInteger(e) ? e : e.toFixed(2).replace(/\.?0+$/, "")} 億`;
+      }
+      if (amount >= 10000) {
+        return `NT$ ${Math.floor(amount / 10000).toLocaleString()} 萬元`;
+      }
+      return `NT$ ${amount.toLocaleString()}`;
+    }
 
     function renderBalls(containerId, list) {
       const el = document.getElementById(containerId);
@@ -331,44 +356,48 @@
     }
 
     function applyData(data) {
-      // 威力彩
-      if (data.super_lotto) {
-        const s = data.super_lotto;
-        document.getElementById("super-meta").textContent = `第 ${s.period} 期 | 開獎日 ${s.date}`;
-        renderBalls("super-zone1", s.numbers);
+      const draws = data.draws || data;
+
+      // 威力彩 (draws.power)
+      const s = draws.power || data.super_lotto;
+      if (s) {
+        document.getElementById("super-meta").textContent = `第 ${s.period} 期 | 開獎日 ${formatDate(s.date)}`;
+        renderBalls("super-zone1", s.numbers_sort || s.numbers);
         document.getElementById("super-zone2").textContent = s.special ?? "--";
-        document.getElementById("super-jackpot").textContent = s.jackpot || "待公布";
-      }
-      // 大樂透
-      if (data.lotto_649) {
-        const l = data.lotto_649;
-        document.getElementById("lotto-meta").textContent = `第 ${l.period} 期 | 開獎日 ${l.date}`;
-        renderBalls("lotto-nums", l.numbers);
-        document.getElementById("lotto-special").textContent = l.special ?? "--";
-        document.getElementById("lotto-jackpot").textContent = l.jackpot || "待公布";
-      }
-      // 3星彩
-      if (data.star_3) {
-        const s3 = data.star_3;
-        document.getElementById("star3-meta").textContent = `第 ${s3.period} 期 | ${s3.date}`;
-        renderBalls("star3-nums", s3.numbers);
-      }
-      // 4星彩
-      if (data.star_4) {
-        const s4 = data.star_4;
-        document.getElementById("star4-meta").textContent = `第 ${s4.period} 期 | ${s4.date}`;
-        renderBalls("star4-nums", s4.numbers);
-      }
-      // 今彩539
-      if (data.daily_539) {
-        const d = data.daily_539;
-        document.getElementById("daily-meta").textContent = `第 ${d.period} 期 | ${d.date}`;
-        renderBalls("daily-nums", d.numbers);
+        document.getElementById("super-jackpot").textContent = formatJackpot(data, "power");
       }
 
-      const now = new Date();
-      const ts = now.toISOString().replace("T", " ").slice(0, 19);
-      document.getElementById("syncStatus").textContent = `已同步：${data.updated_at || ts}`;
+      // 大樂透 (draws.lotto)
+      const l = draws.lotto || data.lotto_649;
+      if (l) {
+        document.getElementById("lotto-meta").textContent = `第 ${l.period} 期 | 開獎日 ${formatDate(l.date)}`;
+        renderBalls("lotto-nums", l.numbers_sort || l.numbers);
+        document.getElementById("lotto-special").textContent = l.special ?? "--";
+        document.getElementById("lotto-jackpot").textContent = formatJackpot(data, "lotto");
+      }
+
+      // 3星彩 (draws.star3)
+      const s3 = draws.star3 || data.star_3;
+      if (s3) {
+        document.getElementById("star3-meta").textContent = `第 ${s3.period} 期 | ${formatDate(s3.date)}`;
+        renderBalls("star3-nums", s3.numbers);
+      }
+
+      // 4星彩 (draws.star4)
+      const s4 = draws.star4 || data.star_4;
+      if (s4) {
+        document.getElementById("star4-meta").textContent = `第 ${s4.period} 期 | ${formatDate(s4.date)}`;
+        renderBalls("star4-nums", s4.numbers);
+      }
+
+      // 今彩539 (draws.daily539)
+      const d = draws.daily539 || data.daily_539;
+      if (d) {
+        document.getElementById("daily-meta").textContent = `第 ${d.period} 期 | ${formatDate(d.date)}`;
+        renderBalls("daily-nums", d.numbers_sort || d.numbers);
+      }
+
+      document.getElementById("syncStatus").textContent = `已同步：${formatTimestamp(data.updated_at)}`;
     }
 
     async function fetchLotteryData() {
@@ -378,9 +407,8 @@
         const json = await res.json();
         applyData(json);
       } catch (err) {
-        console.warn("讀取 lottery.json 失敗，暫用預設資料：", err);
-        applyData(FALLBACK_DATA);
-        document.getElementById("syncStatus").textContent = `離線快取顯示 (${new Date().toTimeString().slice(0, 8)})`;
+        console.warn("讀取 lottery.json 失敗：", err);
+        document.getElementById("syncStatus").textContent = `資料讀取失敗 (${new Date().toTimeString().slice(0, 8)})`;
       }
     }
 
