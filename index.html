@@ -24,7 +24,7 @@
       --crimson-bright: #c8102e;
       --card-bg: #fffdf5;
       --text-dark: #1a1a1a;
-      --ball-size: clamp(46px, 4.3vw, 76px);
+      --ball-size: clamp(50px, 4.6vw, 84px);
     }
 
     html, body {
@@ -64,8 +64,8 @@
       flex-direction: column;
       justify-content: flex-end;
       overflow: hidden;
-      padding: 0 2.4vw 28px 2.4vw;
-      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny5") center center / 100% 100% no-repeat;
+      padding: 0 2.6vw 32px 2.6vw;
+      background: #6a0000 url("./bg_cny_2026.jpg?v=2026_cny7") center center / 100% 100% no-repeat;
     }
 
     .stage-shift {
@@ -76,36 +76,18 @@
       transition: transform 2.2s ease-in-out;
     }
 
-    /* 右上角即時同步狀態標籤 */
-    .cny-sync-badge {
-      position: fixed;
-      top: 1.6vh;
-      right: 2vw;
-      background: rgba(82, 0, 0, 0.88);
-      border: 2px solid var(--gold-mid);
-      color: var(--gold-light);
-      padding: 0.45vh 1.1vw;
-      border-radius: 999px;
-      font-size: clamp(12px, 1.0vw, 19px);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
-      z-index: 30;
-      pointer-events: none;
-    }
-
     /* 開獎核心區：上二（威力彩、大樂透）下三（3星彩、4星彩、今彩539） */
     .cny-grid-area {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 2.8vh;
-      margin-bottom: 1.8vh;
+      gap: 3.4vh;
+      margin-bottom: 1.6vh;
     }
     .cny-row-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 2vw;
+      gap: 2.2vw;
     }
     .cny-row-bottom {
       display: grid;
@@ -113,22 +95,21 @@
       gap: 1.8vw;
     }
 
-    /* 卡片：宣紙雲紋底紋 + 雙層立體金框（貼近定稿圖質感） */
+    /* 卡片：正宗 SVG 青海波（水波紋）暗花底紋 + 雙層立體金框 */
     .cny-card {
       position: relative;
       border-radius: 18px;
-      border: 3.5px solid #e6b23c;
+      border: 4px solid #ebb842;
       box-shadow:
-        0 0 0 2px #8a1010,
-        0 10px 24px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        0 0 0 2.5px #8a1010,
+        0 12px 28px rgba(0, 0, 0, 0.48),
+        inset 0 2px 0 rgba(255, 255, 255, 0.92);
       background-color: #fffcf0;
       background-image:
-        radial-gradient(circle at 20px 20px, transparent 14px, rgba(212, 175, 55, 0.14) 15px, rgba(212, 175, 55, 0.14) 16px, transparent 17px),
-        radial-gradient(circle at 0px 0px, transparent 14px, rgba(212, 175, 55, 0.10) 15px, rgba(212, 175, 55, 0.10) 16px, transparent 17px),
-        linear-gradient(180deg, #fffef9 0%, #fff4d1 100%);
-      background-size: 40px 40px, 40px 40px, 100% 100%;
-      padding: 2.8vh 0 0 0;
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.22' stroke-width='1.4'%3E%3Cpath d='M0 32a32 32 0 0 1 64 0M8 32a24 24 0 0 1 48 0M16 32a16 16 0 0 1 32 0M24 32a8 8 0 0 1 16 0'/%3E%3Cpath d='M-32 16a32 32 0 0 1 64 0M-24 16a24 24 0 0 1 48 0M-16 16a16 16 0 0 1 32 0M-8 16a8 8 0 0 1 16 0'/%3E%3Cpath d='M32 16a32 32 0 0 1 64 0M40 16a24 24 0 0 1 48 0M48 16a16 16 0 0 1 32 0M56 16a8 8 0 0 1 16 0'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, #fffef9 0%, #fff3cc 100%);
+      background-size: 64px 32px, 100% 100%;
+      padding: 3.1vh 0 0 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -136,45 +117,59 @@
       overflow: visible;
     }
 
-    /* 卡片頂部中式祥雲紅金標題條 */
+    /* 卡片頂部中式祥雲捲耳紅金標題框 */
     .cny-card-header {
       position: absolute;
-      top: -2.4vh;
+      top: -2.7vh;
       left: 50%;
       transform: translateX(-50%);
       background: linear-gradient(180deg, #d91e18 0%, #8b0000 100%);
-      border: 2.5px solid #ffe680;
+      border: 3px solid #ffe680;
       color: #fff;
-      padding: 0.45vh 1.6vw;
-      border-radius: 999px;
+      padding: 0.42vh 1.6vw;
+      border-radius: 12px;
       display: flex;
       align-items: center;
-      gap: 0.7vw;
+      gap: 0.8vw;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 0 0 2px #7c0808,
+        0 5px 14px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
       z-index: 12;
     }
-    .cny-card-header::before,
-    .cny-card-header::after {
-      content: "✦";
-      color: #ffe680;
-      font-size: clamp(10px, 0.9vw, 15px);
-      opacity: 0.9;
+
+    /* SVG 祥雲捲耳裝飾（左右兩側） */
+    .cloud-ear {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 36px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
     }
-    .cny-game-name {
-      font-size: clamp(17px, 1.6vw, 31px);
-      font-weight: 900;
-      color: #ffe87c;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
-      letter-spacing: 1px;
-    }
-    .cny-draw-meta {
-      font-size: clamp(12px, 1.05vw, 20px);
-      font-weight: 700;
-      color: #fff5d6;
+    .cloud-ear.left { left: -24px; }
+    .cloud-ear.right { right: -24px; transform: translateY(-50%) scaleX(-1); }
+
+    /* 官方彩種 Logo 圖檔 */
+    .cny-game-logo {
+      height: clamp(26px, 2.7vh, 42px);
+      width: auto;
+      max-width: 130px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
     }
 
-    /* 彩球區（放大尺寸貼近定稿圖飽滿度） */
+    .cny-draw-meta {
+      font-size: clamp(12px, 1.05vw, 20px);
+      font-weight: 800;
+      color: #fff5d6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 彩球區（白玉珠光厚金環質感，飽滿尺寸） */
     .cny-balls-wrap {
       width: 100%;
       flex: 1;
@@ -182,14 +177,14 @@
       align-items: center;
       justify-content: center;
       gap: clamp(8px, 0.95vw, 18px);
-      padding: 1.6vh 1.2vw 1.2vh 1.2vw;
+      padding: 1.8vh 1.2vw 1.4vh 1.2vw;
     }
     .cny-special-group {
       display: flex;
       flex-direction: column;
       align-items: center;
       padding-left: 1vw;
-      border-left: 2px dashed rgba(166, 111, 0, 0.5);
+      border-left: 2.5px dashed rgba(166, 111, 0, 0.5);
       margin-left: 0.3vw;
     }
     .cny-special-label {
@@ -199,51 +194,75 @@
       margin-bottom: 0.3vh;
     }
     .cny-ball {
+      position: relative;
       width: var(--ball-size);
       height: var(--ball-size);
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(22px, 2.25vw, 40px);
+      font-size: clamp(24px, 2.4vw, 44px);
       font-weight: 900;
       color: #111111;
-      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fff6d6 45%, #e8c97a 80%, #b8871c 100%);
-      border: 3px solid #d4af37;
+      background:
+        radial-gradient(circle at 32% 24%, #ffffff 0%, #fffdf5 35%, #f7e6b2 68%, #dfb246 92%, #b07d16 100%);
+      border: 3.5px solid #e5b84b;
       box-shadow:
-        inset 0 -5px 9px rgba(138, 92, 0, 0.28),
-        0 5px 10px rgba(0, 0, 0, 0.28);
+        0 0 0 1.5px #a6710a,
+        inset 0 3px 6px rgba(255, 255, 255, 0.9),
+        inset 0 -6px 10px rgba(138, 92, 0, 0.32),
+        0 6px 12px rgba(0, 0, 0, 0.32);
       user-select: none;
+    }
+    .cny-ball::after {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 22%;
+      width: 34%;
+      height: 18%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-18deg);
+      pointer-events: none;
     }
     .cny-ball.special {
       color: #ffe97d;
-      background: radial-gradient(circle at 32% 28%, #ff6b6b 0%, #d91e18 52%, #8b0000 95%);
-      border: 3px solid #ffd700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      background:
+        radial-gradient(circle at 32% 24%, #ff8278 0%, #d91e18 46%, #990808 82%, #680000 100%);
+      border: 3.5px solid #ffd700;
+      box-shadow:
+        0 0 0 1.5px #8f5e00,
+        inset 0 3px 6px rgba(255, 200, 180, 0.55),
+        inset 0 -6px 10px rgba(60, 0, 0, 0.45),
+        0 6px 12px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
     }
 
-    /* 卡片底部滿版燙金緞帶（貼近定稿圖，消除小膠囊空洞感） */
+    /* 卡片底部雙層金屬拉絲質感燙金緞帶 */
     .cny-card-footer {
       width: 100%;
-      padding: 0.85vh 1.2vw;
-      background: linear-gradient(180deg, #f7d982 0%, #e1ae3d 100%);
+      padding: 0.95vh 1.2vw;
+      background:
+        linear-gradient(180deg, #fce599 0%, #ecc255 48%, #d49a24 52%, #e8bc4a 100%);
       border-top: 2px solid #c99220;
       border-radius: 0 0 14px 14px;
       text-align: center;
-      font-size: clamp(14px, 1.25vw, 23px);
+      font-size: clamp(14px, 1.28vw, 24px);
       font-weight: 900;
       color: #3a1a00;
       letter-spacing: 0.5px;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
       white-space: nowrap;
     }
     .cny-card-footer .highlight {
       color: #a80a1c;
-      font-size: 1.12em;
+      font-size: 1.15em;
       font-weight: 900;
     }
 
-    /* === 第二桌面（完整保留 index_3.html） === */
+    /* === 第二桌面（完整保留） === */
     .second-desktop {
       position: relative;
       width: 100vw;
@@ -330,7 +349,7 @@
     .guard-lamp.stale_cache .guard-dot { background: #f59e0b; }
     .guard-lamp.fallback .guard-dot { background: #ef4444; }
 
-    /* === 底部工具列（完整保留：預覽第二桌面、隱藏輪播、後台管理、立即同步、全螢幕） === */
+    /* === 底部懸浮工具列 === */
     .toolbar-zone {
       position: fixed;
       left: 0;
@@ -384,10 +403,19 @@
   </style>
 </head>
 <body>
-  <div id="cny-sync-badge" class="cny-sync-badge">資料同步中...</div>
+  <!-- 共用 SVG 祥雲捲耳元件 -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="cny-cloud-ear" viewBox="0 0 28 36">
+        <path d="M28 4 C16 4, 8 9, 8 18 C8 27, 16 32, 28 32 Z" fill="#a81010" stroke="#ffe680" stroke-width="2.6"/>
+        <path d="M24 10 C17 10, 13 13, 13 18 C13 23, 17 26, 24 26" fill="none" stroke="#ffd859" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="15" cy="18" r="2.2" fill="#ffe680"/>
+      </symbol>
+    </defs>
+  </svg>
 
   <div class="desktop-track" id="desktop-track">
-    <!-- 主畫面：金羊獻瑞・新春開獎（上二下三定稿版） -->
+    <!-- 主畫面：金羊獻瑞・新春開獎（上二下三定稿版，已整合 5 張官方 Logo、青海波底紋、祥雲捲耳標題框） -->
     <main class="viewport">
       <div class="stage-shift" id="stage-shift">
         <section class="cny-grid-area">
@@ -395,8 +423,10 @@
           <div class="cny-row-top">
             <article class="cny-card">
               <div class="cny-card-header">
-                <span class="cny-game-name">威力彩</span>
+                <svg class="cloud-ear left" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
+                <img class="cny-game-logo" src="logo_power.png?v=2026_cny7" alt="威力彩" />
                 <span class="cny-draw-meta" id="super-meta">第 -- 期 | 開獎日 --/--</span>
+                <svg class="cloud-ear right" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
               </div>
               <div class="cny-balls-wrap">
                 <div id="super-zone1" style="display:flex; gap:clamp(8px, 0.95vw, 18px);"></div>
@@ -410,8 +440,10 @@
 
             <article class="cny-card">
               <div class="cny-card-header">
-                <span class="cny-game-name">大樂透</span>
+                <svg class="cloud-ear left" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
+                <img class="cny-game-logo" src="logo_lotto.png?v=2026_cny7" alt="大樂透" />
                 <span class="cny-draw-meta" id="lotto-meta">第 -- 期 | 開獎日 --/--</span>
+                <svg class="cloud-ear right" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
               </div>
               <div class="cny-balls-wrap">
                 <div id="lotto-nums" style="display:flex; gap:clamp(8px, 0.95vw, 18px);"></div>
@@ -428,8 +460,10 @@
           <div class="cny-row-bottom">
             <article class="cny-card">
               <div class="cny-card-header">
-                <span class="cny-game-name">3星彩</span>
+                <svg class="cloud-ear left" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
+                <img class="cny-game-logo" src="logo_star3.png?v=2026_cny7" alt="3星彩" />
                 <span class="cny-draw-meta" id="star3-meta">第 -- 期 | --/--</span>
+                <svg class="cloud-ear right" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
               </div>
               <div class="cny-balls-wrap" id="star3-nums"></div>
               <div class="cny-card-footer">單選・組彩・對彩</div>
@@ -437,8 +471,10 @@
 
             <article class="cny-card">
               <div class="cny-card-header">
-                <span class="cny-game-name">4星彩</span>
+                <svg class="cloud-ear left" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
+                <img class="cny-game-logo" src="logo_star4.png?v=2026_cny7" alt="4星彩" />
                 <span class="cny-draw-meta" id="star4-meta">第 -- 期 | --/--</span>
+                <svg class="cloud-ear right" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
               </div>
               <div class="cny-balls-wrap" id="star4-nums"></div>
               <div class="cny-card-footer">單選・組彩</div>
@@ -446,8 +482,10 @@
 
             <article class="cny-card">
               <div class="cny-card-header">
-                <span class="cny-game-name">今彩539</span>
+                <svg class="cloud-ear left" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
+                <img class="cny-game-logo" src="logo_daily539.png?v=2026_cny7" alt="今彩539" />
                 <span class="cny-draw-meta" id="daily-meta">第 -- 期 | --/--</span>
+                <svg class="cloud-ear right" aria-hidden="true"><use href="#cny-cloud-ear"/></svg>
               </div>
               <div class="cny-balls-wrap" id="daily-nums"></div>
               <div class="cny-card-footer">頭獎：<span class="highlight">NT$ 800 萬元</span></div>
@@ -526,7 +564,7 @@
     </div>
   </div>
 
-  <!-- 底部懸浮工具列（滑鼠移至底部浮現，完整保留所有原本功能按鈕） -->
+  <!-- 底部懸浮工具列 -->
   <div class="toolbar-zone">
     <div class="toolbar">
       <span id="status-pill" class="status-pill">載入中...</span>
@@ -568,11 +606,24 @@
 
   <script>
     const CACHE_KEY = "lottery_board_cache_v3";
-    const STALE_MS = 24 * 60 * 60 * 1000;
+    const FALLBACK_DATA = {
+      updated_at: "2026-12-26T23:59:12+08:00",
+      meta: { source_status: "stale_cache" },
+      jackpot_alerts: {
+        power: { display_amount: 211146025 },
+        lotto: { display_amount: 100000000 }
+      },
+      draws: {
+        power: { period: "115000103", date: "2026-12-24", numbers: ["05","08","13","15","19","24"], special: "01" },
+        lotto: { period: "115000117", date: "2026-12-25", numbers: ["07","09","13","20","32","43"], special: "37" },
+        star3: { period: "115000312", date: "2026-12-26", numbers: ["8","5","6"] },
+        star4: { period: "115000312", date: "2026-12-26", numbers: ["0","3","0","2"] },
+        daily539: { period: "115000312", date: "2026-12-26", numbers: ["07","25","27","30","34"] }
+      }
+    };
     let spLatestLottery = {};
     let spInSecond = false;
     let spManualSecond = false;
-    let spStateChangedAt = Date.now();
     let p1CarouselGames = ["lotto", "power", "star3", "star4", "daily539"];
     let p1CarouselIdx = 0;
     let p1CarouselHiddenByUser = false;
@@ -666,15 +717,12 @@
       }
 
       const ts = formatTimestamp(data.updated_at);
-      document.getElementById("cny-sync-badge").textContent = `已同步：${ts}`;
       document.getElementById("status-pill").textContent = `${label || "官方同步正常"} · ${ts}`;
 
-      // 第二畫面促銷卡金額
       document.getElementById("sd-jp-power").textContent = formatJackpot(data, "power");
       document.getElementById("sd-jp-lotto").textContent = formatJackpot(data, "lotto");
       renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "lotto");
 
-      // Stale Guard 燈號
       const meta = data.meta || {};
       const st = String(meta.source_status || "ok").toLowerCase();
       const lamp = document.getElementById("guard-lamp");
@@ -692,10 +740,10 @@
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ lottery: json })); } catch (e) {}
         applyData(json, "官方同步正常");
       } catch (err) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (cached && cached.lottery) applyData(cached.lottery, "離線快取備援");
-        } catch (e) {}
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+        if (cached && cached.lottery) applyData(cached.lottery, "離線快取備援");
+        else applyData(FALLBACK_DATA, "離線預覽資料");
       }
     }
 
