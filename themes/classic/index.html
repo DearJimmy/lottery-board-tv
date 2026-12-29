@@ -278,7 +278,7 @@
       width: 2618px;
       height: 1472px;
       flex: 0 0 auto;
-      background: url("bg.png?v=2026.12.26-r01") 0 0 / 2618px 1472px no-repeat;
+      background: url("../../bg.png?v=2026.12.26-r01") 0 0 / 2618px 1472px no-repeat;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
       transform-origin: center center;
       overflow: hidden;
@@ -2452,35 +2452,35 @@
         id: "classic",
         label: "平日經典版",
         badge: "",
-        bgCandidates: ["bg.png?v=2026.12.26-r01"]
+        bgCandidates: ["../../bg.png?v=2026.12.26-r01"]
       },
       ram_cny: {
         id: "ram_cny",
         label: "過年期間（金羊獻瑞・賀歲）",
         badge: "金羊獻瑞 · 賀歲版",
         layout: "classic",
-        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.26-r01", "bg.png?v=2026.12.26-r01"]
+        bgCandidates: ["../../bg_ram_cny_locked.png?v=2026.12.26-r01", "../../bg.png?v=2026.12.26-r01"]
       },
       ram_spring: {
         id: "ram_spring",
         label: "新春期間（金羊獻瑞・開春）",
         badge: "金羊獻瑞 · 新春迎財",
         layout: "ram_spring",
-        bgCandidates: ["bg_ram_spring_locked.jpg?v=2026.12.26-r01", "bg_ram_cny_locked.png?v=2026.12.26-r01", "bg.png?v=2026.12.26-r01"]
+        bgCandidates: ["../../bg_ram_spring_locked.jpg?v=2026.12.26-r01", "../../bg_ram_cny_locked.png?v=2026.12.26-r01", "../../bg.png?v=2026.12.26-r01"]
       },
       christmas: {
         id: "christmas",
         label: "聖誕節限定（松綠雪夜）",
         badge: "聖誕快樂 · 暖心開獎",
         layout: "classic",
-        bgCandidates: ["bg_christmas_locked.jpg?v=2026.12.26-r01", "bg.png?v=2026.12.26-r01"]
+        bgCandidates: ["../../bg_christmas_locked.jpg?v=2026.12.26-r01", "../../bg.png?v=2026.12.26-r01"]
       },
       dongzhi: {
         id: "dongzhi",
         label: "冬至限定（湯圓團圓夜）",
         badge: "冬至團圓 · 暖心開獎",
         layout: "dongzhi",
-        bgCandidates: ["bg_dongzhi_locked.jpg?v=2026.12.26-r01", "bg.png?v=2026.12.26-r01"]
+        bgCandidates: ["../../bg_dongzhi_locked.jpg?v=2026.12.26-r01", "../../bg.png?v=2026.12.26-r01"]
       }
     };
     const themeBgResolved = {};
@@ -2512,7 +2512,7 @@
               label: src.label || k,
               badge: src.badge || "",
               layout: src.layout || "classic",
-              bgCandidates: Array.isArray(src.bg_candidates) ? src.bg_candidates : ["bg.png"]
+              bgCandidates: Array.isArray(src.bg_candidates) ? src.bg_candidates : ["../../bg.png"]
             };
           });
         }
@@ -2626,11 +2626,11 @@
         return;
       }
 
-      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.26-r01"];
+      const candidates = meta.bgCandidates || ["../../bg.png?v=2026.12.26-r01"];
       const tryNext = function(i) {
         if (i >= candidates.length) {
-          themeBgResolved[meta.id] = "bg.png?v=2026.12.26-r01";
-          stage.style.backgroundImage = 'url("bg.png?v=2026.12.26-r01")';
+          themeBgResolved[meta.id] = "../../bg.png?v=2026.12.26-r01";
+          stage.style.backgroundImage = 'url("../../bg.png?v=2026.12.26-r01")';
           return;
         }
         const img = new Image();
