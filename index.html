@@ -66,7 +66,7 @@
       width: 1920px;
       height: 1080px;
       flex: 0 0 auto;
-      background: #6a0000 url("./bg_cny_2026_template.jpg?v=2026_tpl2") 0 0 / 1920px 1080px no-repeat;
+      background: #6a0000 url("./bg_cny_2026_template.jpg?v=2026_tpl3") 0 0 / 1920px 1080px no-repeat;
       transform-origin: center center;
       overflow: hidden;
       user-select: none;
@@ -85,25 +85,24 @@
       justify-content: center;
     }
 
-    /* 卡片標題槽：官方 Logo + 期別／日期 */
+    /* 卡片標題槽：隱藏重複 HTML Logo，期別／日期上下左右置中於紅金框右側安全區 */
     .hdr-slot {
-      gap: 14px;
-      padding: 0 18px;
+      gap: 0;
+      padding: 0 10px;
       white-space: nowrap;
+      justify-content: center;
+      align-items: center;
     }
     .hdr-logo {
-      height: 38px;
-      width: auto;
-      max-width: 130px;
-      object-fit: contain;
-      display: block;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+      display: none !important;
     }
     .hdr-meta {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       color: #fff6d6;
       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+      line-height: 1;
+      letter-spacing: 0.3px;
     }
 
     /* 彩球槽 */
@@ -149,18 +148,9 @@
       margin-bottom: 4px;
     }
 
-    /* 底部燙金文字槽 */
+    /* 底部燙金文字槽（隱藏與底圖重複的文字） */
     .ftr-slot {
-      font-size: 26px;
-      font-weight: 900;
-      color: #3a1a00;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-      white-space: nowrap;
-    }
-    .ftr-slot .hl {
-      color: #a80a1c;
-      font-size: 1.15em;
-      margin: 0 4px;
+      display: none !important;
     }
 
     /* === 第二桌面（完整保留） === */
@@ -240,18 +230,6 @@
     .pin-key { height: 48px; border: 0; border-radius: 10px; background: #334155; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
     .pin-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pin-modal-actions button { height: 40px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; }
-
-    /* === 覆蓋樣式：隱藏與底圖重複的 HTML Logo 與底部文字，期別文字靠右對齊 === */
-    .hdr-logo {
-      display: none !important;
-    }
-    .hdr-slot {
-      justify-content: flex-end !important;
-      padding-right: 28px !important;
-    }
-    .ftr-slot {
-      display: none !important;
-    }
   </style>
 </head>
 <body>
@@ -260,8 +238,8 @@
       <!-- 1920x1080 等比例座標畫布（按 G 可開關虛線框校準） -->
       <div class="stage-canvas" id="stage-canvas">
 
-        <!-- 威力彩（左上） -->
-        <div class="slot-box hdr-slot" style="left: 190px; top: 382px; width: 610px; height: 54px;">
+        <!-- 威力彩（左上）：期別槽向右避開底圖 Logo，上下左右置中 -->
+        <div class="slot-box hdr-slot" style="left: 365px; top: 382px; width: 410px; height: 54px;">
           <img class="hdr-logo" src="logo_power.png" alt="威力彩" />
           <span class="hdr-meta" id="super-meta">第 -- 期 | 開獎日 --/--</span>
         </div>
@@ -276,8 +254,8 @@
           本期頭獎預估：<span class="hl" id="super-jackpot">更新中</span>
         </div>
 
-        <!-- 大樂透（右上） -->
-        <div class="slot-box hdr-slot" style="left: 1120px; top: 382px; width: 610px; height: 54px;">
+        <!-- 大樂透（右上）：期別槽向右避開底圖 Logo、向左避開右捲耳 -->
+        <div class="slot-box hdr-slot" style="left: 1295px; top: 382px; width: 410px; height: 54px;">
           <img class="hdr-logo" src="logo_lotto.png" alt="大樂透" />
           <span class="hdr-meta" id="lotto-meta">第 -- 期 | 開獎日 --/--</span>
         </div>
@@ -292,30 +270,30 @@
           本期頭獎預估：<span class="hl" id="lotto-jackpot">更新中</span>
         </div>
 
-        <!-- 3星彩（左下） -->
-        <div class="slot-box hdr-slot" style="left: 140px; top: 716px; width: 410px; height: 50px;">
+        <!-- 3星彩（左下）：期別槽向右避開 3星彩 Logo，縮小字級避免擁擠 -->
+        <div class="slot-box hdr-slot" style="left: 255px; top: 716px; width: 290px; height: 50px;">
           <img class="hdr-logo" src="logo_star3.png" alt="3星彩" />
-          <span class="hdr-meta" id="star3-meta">第 -- 期 | --/--</span>
+          <span class="hdr-meta" id="star3-meta" style="font-size:20px;">第 -- 期 | --/--</span>
         </div>
         <div class="slot-box balls-slot" id="star3-nums" style="left: 72px; top: 782px; width: 546px; height: 138px;"></div>
         <div class="slot-box ftr-slot" style="left: 72px; top: 928px; width: 546px; height: 54px;">
           單選・組彩・對彩
         </div>
 
-        <!-- 4星彩（中下） -->
-        <div class="slot-box hdr-slot" style="left: 735px; top: 716px; width: 450px; height: 50px;">
+        <!-- 4星彩（中下）：期別槽居中於右側安全區 -->
+        <div class="slot-box hdr-slot" style="left: 885px; top: 716px; width: 310px; height: 50px;">
           <img class="hdr-logo" src="logo_star4.png" alt="4星彩" />
-          <span class="hdr-meta" id="star4-meta">第 -- 期 | --/--</span>
+          <span class="hdr-meta" id="star4-meta" style="font-size:20px;">第 -- 期 | --/--</span>
         </div>
         <div class="slot-box balls-slot" id="star4-nums" style="left: 656px; top: 782px; width: 608px; height: 138px;"></div>
         <div class="slot-box ftr-slot" style="left: 656px; top: 928px; width: 608px; height: 54px;">
           單選・組彩
         </div>
 
-        <!-- 今彩539（右下） -->
-        <div class="slot-box hdr-slot" style="left: 1350px; top: 716px; width: 450px; height: 50px;">
+        <!-- 今彩539（右下）：期別槽居中於右側安全區 -->
+        <div class="slot-box hdr-slot" style="left: 1495px; top: 716px; width: 295px; height: 50px;">
           <img class="hdr-logo" src="logo_daily539.png" alt="今彩539" />
-          <span class="hdr-meta" id="daily-meta">第 -- 期 | --/--</span>
+          <span class="hdr-meta" id="daily-meta" style="font-size:20px;">第 -- 期 | --/--</span>
         </div>
         <div class="slot-box balls-slot" id="daily-nums" style="left: 1300px; top: 782px; width: 548px; height: 138px;"></div>
         <div class="slot-box ftr-slot" style="left: 1300px; top: 928px; width: 548px; height: 54px;">
