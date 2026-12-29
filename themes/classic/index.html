@@ -2548,6 +2548,13 @@
     }
 
     function applyThemeBackground(themeId) {
+      if (themeId === "ram_spring" || themeId === "cny-2026" || themeId === "spring") {
+        const outQs = new URLSearchParams(window.location.search);
+        outQs.set("theme", "ram_spring");
+        outQs.set("t", String(Date.now()));
+        window.location.replace("../cny-2026/index.html?" + outQs.toString());
+        return;
+      }
       const stage = document.getElementById("stage");
       const badge = document.getElementById("theme-badge");
       const meta = THEMES[themeId] || THEMES.classic;

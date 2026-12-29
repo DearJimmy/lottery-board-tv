@@ -1395,7 +1395,7 @@
 
     function openThemePreviewTab() {
       const d = (document.getElementById("theme-preview-date").value) || getTaipeiTodayStr();
-      const r = evalThemeForDate(d, false);
+      const r = evalThemeForDate(d, true);
       const url = "./?preview_date=" + encodeURIComponent(d) +
         "&theme=" + encodeURIComponent(r.id) +
         "&t=" + Date.now();
