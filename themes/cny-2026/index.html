@@ -137,6 +137,39 @@
     .ball-pin.sm {
       font-size: 46px;
     }
+    /* === 開獎狀態外光暈：呼吸燈（剛獲號碼） / 恆亮外暈（官方確認至當日 23:59:59） === */
+    .ball-pin.is-breathing::before,
+    .ball-pin.is-confirmed::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .ball-pin.daily-ball.is-breathing::before,
+    .ball-pin.daily-ball.is-confirmed::before {
+      width: 82px;
+      height: 82px;
+    }
+    .ball-pin.is-confirmed::before {
+      box-shadow: 0 0 14px 4px rgba(255, 152, 16, 0.78), 0 0 24px 6px rgba(255, 132, 0, 0.36);
+    }
+    .ball-pin.is-breathing::before {
+      animation: ballGlowPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes ballGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 10px 2px rgba(255, 168, 28, 0.45), 0 0 16px 3px rgba(255, 148, 0, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 18px 6px rgba(255, 138, 0, 0.96), 0 0 32px 10px rgba(255, 120, 0, 0.48);
+      }
+    }
 
     /* === 底部金色頭獎文字條 === */
     .ftr-slot {
@@ -367,17 +400,32 @@
         ? `NT$ ${(n / 100000000).toFixed(1).replace(/\.0$/, "")} 億`
         : `NT$ ${Math.floor(n / 10000).toLocaleString()} 萬`;
     }
-    function renderPinnedBalls(containerId, nums, coords, specialNum, specialCoord, sm = false, doPad = true) {
+    let lastGlowDateStr = "";
+    function getTaipeiDateStr() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const tw = new Date(utcMs + 8 * 3600000);
+      return `${tw.getFullYear()}-${String(tw.getMonth() + 1).padStart(2, "0")}-${String(tw.getDate()).padStart(2, "0")}`;
+    }
+    function getBallGlowClass(drawItem) {
+      if (!drawItem || !drawItem.date) return "";
+      if (String(drawItem.date).trim() !== getTaipeiDateStr()) return "";
+      const st = String(drawItem.status || drawItem.source || "").toLowerCase();
+      return st === "official" ? "is-confirmed" : "is-breathing";
+    }
+    function renderPinnedBalls(containerId, nums, coords, specialNum, specialCoord, sm = false, doPad = true, glowClass = "", extraClass = "") {
       const el = document.getElementById(containerId);
       if (!el) return;
       let html = "";
+      const cls = [sm ? "sm" : "", extraClass, glowClass].filter(Boolean).join(" ");
       (nums || []).forEach((n, i) => {
         const c = coords[i];
         if (!c) return;
-        html += `<span class="ball-pin ${sm ? "sm" : ""}" style="left:${c[0]}px; top:${c[1]}px;">${doPad ? pad2(n) : n}</span>`;
+        html += `<span class="ball-pin ${cls}" style="left:${c[0]}px; top:${c[1]}px;">${doPad ? pad2(n) : n}</span>`;
       });
       if (specialCoord && specialNum !== undefined && specialNum !== null) {
-        html += `<span class="ball-pin special" style="left:${specialCoord[0]}px; top:${specialCoord[1]}px;">${pad2(specialNum)}</span>`;
+        const spCls = ["special", extraClass, glowClass].filter(Boolean).join(" ");
+        html += `<span class="ball-pin ${spCls}" style="left:${specialCoord[0]}px; top:${specialCoord[1]}px;">${pad2(specialNum)}</span>`;
       }
       el.innerHTML = html;
     }
@@ -390,31 +438,38 @@
       const mm = String(now.getMinutes()).padStart(2, "0");
       const ss = String(now.getSeconds()).padStart(2, "0");
       document.getElementById("top-right-meta").textContent = `農曆新春開獎 | ${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+      const todayTw = getTaipeiDateStr();
+      if (lastGlowDateStr && todayTw !== lastGlowDateStr) {
+        document.querySelectorAll(".ball-pin.is-breathing, .ball-pin.is-confirmed").forEach(el => {
+          el.classList.remove("is-breathing", "is-confirmed");
+        });
+      }
+      lastGlowDateStr = todayTw;
     }
     function applyData(data, label) {
       latestData = data || {};
       const dr = latestData.draws || latestData;
       if (dr.power) {
         document.getElementById("super-meta").textContent = `第 ${dr.power.period} 期 | 開獎日 ${fmtMD(dr.power.date)}`;
-        renderPinnedBalls("super-balls-layer", dr.power.numbers_sort || dr.power.numbers, BALL_COORDS.power, dr.power.special, BALL_COORDS.powerSpecial, false, true);
+        renderPinnedBalls("super-balls-layer", dr.power.numbers_sort || dr.power.numbers, BALL_COORDS.power, dr.power.special, BALL_COORDS.powerSpecial, false, true, getBallGlowClass(dr.power));
         document.getElementById("super-jackpot").textContent = fmtJpShort(data, "power");
       }
       if (dr.lotto) {
         document.getElementById("lotto-meta").textContent = `第 ${dr.lotto.period} 期 | 開獎日 ${fmtMD(dr.lotto.date)}`;
-        renderPinnedBalls("lotto-balls-layer", dr.lotto.numbers_sort || dr.lotto.numbers, BALL_COORDS.lotto, dr.lotto.special, BALL_COORDS.lottoSpecial, false, true);
+        renderPinnedBalls("lotto-balls-layer", dr.lotto.numbers_sort || dr.lotto.numbers, BALL_COORDS.lotto, dr.lotto.special, BALL_COORDS.lottoSpecial, false, true, getBallGlowClass(dr.lotto));
         document.getElementById("lotto-jackpot").textContent = fmtJpShort(data, "lotto");
       }
       if (dr.star3) {
         document.getElementById("star3-meta").textContent = `第 ${dr.star3.period} 期 | 開獎日 ${fmtMD(dr.star3.date)}`;
-        renderPinnedBalls("star3-balls-layer", dr.star3.numbers, BALL_COORDS.star3, null, null, true, false);
+        renderPinnedBalls("star3-balls-layer", dr.star3.numbers, BALL_COORDS.star3, null, null, true, false, getBallGlowClass(dr.star3));
       }
       if (dr.star4) {
         document.getElementById("star4-meta").textContent = `第 ${dr.star4.period} 期 | 開獎日 ${fmtMD(dr.star4.date)}`;
-        renderPinnedBalls("star4-balls-layer", dr.star4.numbers, BALL_COORDS.star4, null, null, true, false);
+        renderPinnedBalls("star4-balls-layer", dr.star4.numbers, BALL_COORDS.star4, null, null, true, false, getBallGlowClass(dr.star4));
       }
       if (dr.daily539) {
         document.getElementById("daily-meta").textContent = `第 ${dr.daily539.period} 期 | 開獎日 ${fmtMD(dr.daily539.date)}`;
-        renderPinnedBalls("daily-balls-layer", dr.daily539.numbers_sort || dr.daily539.numbers, BALL_COORDS.daily539, null, null, true, true);
+        renderPinnedBalls("daily-balls-layer", dr.daily539.numbers_sort || dr.daily539.numbers, BALL_COORDS.daily539, null, null, true, true, getBallGlowClass(dr.daily539), "daily-ball");
       }
       if (window.SharedSecondDesktop) window.SharedSecondDesktop.setData(data);
       const st = String((data.meta && data.meta.source_status) || "ok").toLowerCase();
