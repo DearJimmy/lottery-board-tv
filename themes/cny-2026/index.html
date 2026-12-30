@@ -173,9 +173,9 @@
     /* === 底部跑馬燈 / 免責聲明（串接後台 compliance_marquee / disclaimer） === */
     .bottom-marquee-bar {
       position: absolute;
-      left: 165px;
+      left: 100px;
       top: 1019px;
-      width: 1590px;
+      width: 1720px;
       height: 60px;
       display: flex;
       align-items: center;
@@ -183,6 +183,8 @@
       overflow: hidden;
       pointer-events: none;
       white-space: nowrap;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6.7%, #000 93.3%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6.7%, #000 93.3%, transparent 100%);
     }
     .bottom-marquee-bar .mq-static {
       display: inline-flex;
