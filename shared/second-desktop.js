@@ -449,14 +449,15 @@
     const stayMs = getEffectiveStayMs();
     bar.classList.remove("is-paused");
     bar.style.transition = "none";
-    bar.style.width = "100%";
+    bar.style.width = "0%";
     void bar.offsetWidth;
     bar.style.transition = "width " + (stayMs / 1000).toFixed(2) + "s linear";
-    bar.style.width = "0%";
+    bar.style.width = "100%";
+    const totalSec = Math.round(stayMs / 1000);
     const updateLbl = function () {
       const elapsed = Date.now() - state.stateChangedAt;
-      const remainSec = Math.max(0, Math.ceil((stayMs - elapsed) / 1000));
-      lbl.textContent = updatePosterLabel(remainSec + " 秒後返回開獎看板");
+      const elapsedSec = Math.min(totalSec, Math.max(0, Math.floor(elapsed / 1000)));
+      lbl.textContent = updatePosterLabel("已播放 " + elapsedSec + " / " + totalSec + " 秒");
     };
     updateLbl();
     state.countdownTimer = setInterval(function () {
