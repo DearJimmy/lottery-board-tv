@@ -434,6 +434,7 @@
     if (state.manualSecond) {
       bar.style.transition = "none";
       bar.style.width = "100%";
+      bar.classList.add("is-paused");
       lbl.textContent = updatePosterLabel("手動預覽模式") + "（點擊下方返回主看板）";
       state.countdownTimer = setInterval(function () {
         if (!state.inSecond || !state.manualSecond) {
@@ -446,6 +447,7 @@
       return;
     }
     const stayMs = getEffectiveStayMs();
+    bar.classList.remove("is-paused");
     bar.style.transition = "none";
     bar.style.width = "100%";
     void bar.offsetWidth;

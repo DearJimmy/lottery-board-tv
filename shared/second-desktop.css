@@ -61,7 +61,7 @@
 .sd-poster-dots {
   position: absolute;
   left: 50%;
-  bottom: 66px;
+  bottom: 84px;
   transform: translateX(-50%);
   z-index: 25;
   display: flex;
@@ -147,6 +147,10 @@
   border-radius: 0 999px 999px 0;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.78) 100%);
   pointer-events: none;
+}
+
+.sd-countdown-bar.is-paused {
+  animation-play-state: paused;
 }
 
 @keyframes sdStripeSpin {
