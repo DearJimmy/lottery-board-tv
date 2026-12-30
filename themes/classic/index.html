@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#7f1016" />
   <meta name="color-scheme" content="light only" />
-  <link rel="stylesheet" href="../../shared/second-desktop.css?v=20261229-1" />
+  <link rel="stylesheet" href="../../shared/second-desktop.css?v=20261230-1" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -135,45 +135,7 @@
       background: linear-gradient(90deg, #f5cf73 0%, #fde047 100%);
       box-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
     }
-    .sd-countdown-wrap {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 28px;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      pointer-events: none;
-    }
-    .sd-countdown-pill {
-      align-self: center;
-      margin-bottom: 6px;
-      padding: 4px 16px;
-      border-radius: 999px;
-      background: rgba(22, 6, 10, 0.68);
-      border: 1px solid rgba(245, 207, 115, 0.48);
-      color: #fff6d2;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      font-variant-numeric: tabular-nums;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
-    }
-    .sd-countdown-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(15, 23, 42, 0.48);
-      overflow: hidden;
-    }
-    .sd-countdown-bar {
-      width: 100%;
-      height: 100%;
-      transform-origin: left center;
-      transform: scaleX(1);
-      background: linear-gradient(90deg, #c88e24 0%, #f5cf73 60%, #fef08a 100%);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.72);
-    }
+    /* sd-countdown-* 樣式統一由 ../../shared/second-desktop.css 控制 */
     .sd-promo {
       width: min(1440px, 92vw);
       padding: 56px 64px;
@@ -3347,7 +3309,7 @@
     </div>
   </div>
 
-  <script src="../../shared/second-desktop.js?v=20261229-1"></script>
+  <script src="../../shared/second-desktop.js?v=20261230-1"></script>
   <script>
     let _pinBuffer = "";
     let _pinModalOpen = false;

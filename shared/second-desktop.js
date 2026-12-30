@@ -433,7 +433,7 @@
     };
     if (state.manualSecond) {
       bar.style.transition = "none";
-      bar.style.transform = "scaleX(1)";
+      bar.style.width = "100%";
       lbl.textContent = updatePosterLabel("手動預覽模式") + "（點擊下方返回主看板）";
       state.countdownTimer = setInterval(function () {
         if (!state.inSecond || !state.manualSecond) {
@@ -447,10 +447,10 @@
     }
     const stayMs = getEffectiveStayMs();
     bar.style.transition = "none";
-    bar.style.transform = "scaleX(1)";
+    bar.style.width = "100%";
     void bar.offsetWidth;
-    bar.style.transition = "transform " + (stayMs / 1000).toFixed(2) + "s linear";
-    bar.style.transform = "scaleX(0)";
+    bar.style.transition = "width " + (stayMs / 1000).toFixed(2) + "s linear";
+    bar.style.width = "0%";
     const updateLbl = function () {
       const elapsed = Date.now() - state.stateChangedAt;
       const remainSec = Math.max(0, Math.ceil((stayMs - elapsed) / 1000));
