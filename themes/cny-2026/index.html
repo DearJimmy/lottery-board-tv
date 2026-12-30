@@ -139,37 +139,47 @@
     .ball-pin.sm {
       font-size: 46px;
     }
-    /* === 開獎狀態外光暈：呼吸燈（剛獲號碼） / 恆亮外暈（官方確認至當日 23:59:59） === */
+    /* === 開獎狀態外光暈：無重疊元寶金（#F6CF5A -> #F2A812 -> #E78806） === */
     .ball-pin.is-breathing::before,
     .ball-pin.is-confirmed::before {
       content: "";
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 90px;
-      height: 90px;
+      width: 100px;
+      height: 100px;
       border-radius: 50%;
+      background: transparent;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: -1;
     }
     .ball-pin.daily-ball.is-breathing::before,
     .ball-pin.daily-ball.is-confirmed::before {
-      width: 82px;
-      height: 82px;
+      width: 95px;
+      height: 95px;
     }
     .ball-pin.is-confirmed::before {
-      box-shadow: 0 0 14px 4px rgba(255, 152, 16, 0.78), 0 0 24px 6px rgba(255, 132, 0, 0.36);
+      box-shadow:
+        0 0 8px 2px rgba(246, 207, 90, 0.76),
+        0 0 18px 6px rgba(242, 168, 18, 0.50),
+        0 0 28px 9px rgba(231, 136, 6, 0.28);
     }
     .ball-pin.is-breathing::before {
       animation: ballGlowPulse 2.2s ease-in-out infinite;
     }
     @keyframes ballGlowPulse {
       0%, 100% {
-        box-shadow: 0 0 10px 2px rgba(255, 168, 28, 0.45), 0 0 16px 3px rgba(255, 148, 0, 0.18);
+        box-shadow:
+          0 0 6px 1px rgba(246, 207, 90, 0.44),
+          0 0 14px 3px rgba(242, 168, 18, 0.24),
+          0 0 22px 5px rgba(231, 136, 6, 0.12);
       }
       50% {
-        box-shadow: 0 0 18px 6px rgba(255, 138, 0, 0.96), 0 0 32px 10px rgba(255, 120, 0, 0.48);
+        box-shadow:
+          0 0 10px 3px rgba(246, 207, 90, 0.94),
+          0 0 22px 8px rgba(242, 168, 18, 0.62),
+          0 0 34px 12px rgba(231, 136, 6, 0.34);
       }
     }
 
