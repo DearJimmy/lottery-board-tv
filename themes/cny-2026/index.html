@@ -64,7 +64,7 @@
       width: 1920px;
       height: 1080px;
       flex: 0 0 auto;
-      background: #6a0000 url("./bg_cny_2026_clean.png?v=20261229-prod4") 0 0 / 1920px 1080px no-repeat;
+      background: #6a0000 url("./bg_cny_2026_clean.png?v=20261230-prod5") 0 0 / 1920px 1080px no-repeat;
       transform-origin: center center;
       overflow: hidden;
       user-select: none;
@@ -96,7 +96,7 @@
 
     /* === 卡片紅色標題槽（期號 | 開獎日） === */
     .hdr-meta {
-      font-size: 22px;
+      font-size: 25px;
       font-weight: 800;
       color: #fffbe8;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
@@ -104,12 +104,12 @@
       letter-spacing: 0.2px;
     }
     .hdr-meta.row2 {
-      font-size: 20px;
-      letter-spacing: 0.1px;
+      font-size: 25px;
+      letter-spacing: 0.2px;
     }
     .hdr-meta.row2-daily {
-      font-size: 20px;
-      letter-spacing: 0.15px;
+      font-size: 25px;
+      letter-spacing: 0.2px;
     }
 
     /* === 精確座標定位彩球（透明背景直接呈現底圖金環與紅球質感） === */
@@ -155,6 +155,20 @@
       font-weight: 900;
       margin: 0 3px;
     }
+    .ftr-slot.r2 {
+      font-size: 23px;
+      font-weight: 900;
+      color: #450000;
+      letter-spacing: 0.2px;
+      gap: 0;
+    }
+    .ftr-slot.r2 .hl {
+      color: #a50e11;
+      font-size: 34px;
+      font-weight: 900;
+      margin: 0 5px;
+      line-height: 1;
+    }
 
     /* === 右下角狀態燈 === */
     .bottom-right-pills { position: fixed; right: 14px; bottom: 8px; z-index: 150; display: inline-flex; align-items: center; gap: 6px; opacity: 0.92; }
@@ -185,7 +199,7 @@
         </div>
 
         <!-- 威力彩（左上） -->
-        <div class="slot-box hdr-meta" id="super-meta" style="left: 372px; top: 418px; width: 360px; height: 38px;">
+        <div class="slot-box hdr-meta" id="super-meta" style="left: 373px; top: 418px; width: 372px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="super-balls-layer"></div>
@@ -194,7 +208,7 @@
         </div>
 
         <!-- 大樂透（右上） -->
-        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1300px; top: 418px; width: 360px; height: 38px;">
+        <div class="slot-box hdr-meta" id="lotto-meta" style="left: 1296px; top: 418px; width: 372px; height: 38px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="lotto-balls-layer"></div>
@@ -203,22 +217,31 @@
         </div>
 
         <!-- 3星彩（左下） -->
-        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 214px; top: 722px; width: 360px; height: 34px;">
+        <div class="slot-box hdr-meta row2" id="star3-meta" style="left: 214px; top: 722px; width: 376px; height: 34px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="star3-balls-layer"></div>
+        <div class="slot-box ftr-slot r2" style="left: 214px; top: 940px; width: 260px; height: 52px;">
+          單選・組彩・對彩
+        </div>
 
         <!-- 4星彩（中下） -->
-        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 836px; top: 722px; width: 360px; height: 34px;">
+        <div class="slot-box hdr-meta row2" id="star4-meta" style="left: 830px; top: 722px; width: 376px; height: 34px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="star4-balls-layer"></div>
+        <div class="slot-box ftr-slot r2" style="left: 859px; top: 940px; width: 200px; height: 52px;">
+          單選・組彩
+        </div>
 
         <!-- 今彩539（右下） -->
-        <div class="slot-box hdr-meta row2-daily" id="daily-meta" style="left: 1456px; top: 722px; width: 360px; height: 34px;">
+        <div class="slot-box hdr-meta row2-daily" id="daily-meta" style="left: 1460px; top: 722px; width: 372px; height: 34px;">
           第 -- 期 | 開獎日 --/--
         </div>
         <div id="daily-balls-layer"></div>
+        <div class="slot-box ftr-slot r2" style="left: 1344px; top: 940px; width: 460px; height: 52px;">
+          頭獎：NT$<span class="hl">800</span>萬元 (新春加碼獎項)
+        </div>
 
       </div>
     </main>
